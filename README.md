@@ -1,6 +1,6 @@
 # OpenCode Config — Full Stack Engineering Setup
 
-Configuración portable de OpenCode para ingenieros full stack. Incluye 6 MCPs, 11 custom commands, keybinds personalizados, y scripts de instalación automática para cualquier máquina.
+Configuración portable de OpenCode para ingenieros full stack, con plan de modelos **100% gratis** (Gemini + OpenRouter + DeepSeek + Ollama local). Incluye 6 MCPs, 11 custom commands, keybinds personalizados, y scripts de instalación automática para cualquier máquina.
 
 **Repo:** https://github.com/AlejoBI/opencode-config
 
@@ -11,6 +11,8 @@ Configuración portable de OpenCode para ingenieros full stack. Incluye 6 MCPs, 
 - [Instalación rápida](#instalaci%C3%B3n-r%C3%A1pida)
 - [Prerrequisitos](#prerrequisitos)
 - [Qué instala el setup](#qu%C3%A9-instala-el-setup)
+- [Proveedores y modelos (100% gratis)](#proveedores-y-modelos-100-gratis)
+- [Modelos locales (Ollama)](#modelos-locales-ollama)
 - [MCPs configurados](#mcps-configurados)
   - [Chrome DevTools MCP](#1-chrome-devtools-mcp)
   - [Playwright MCP](#2-playwright-mcp)
@@ -134,6 +136,129 @@ El script `setup.sh` (Unix) o `setup.bat` (Windows) hace automáticamente:
 | 4 | **Variables de entorno** — Crea `~/.env`, lo configura para que se cargue automáticamente, y pregunta por GITHUB_TOKEN |
 | 5 | **Playwright Chromium** — Descarga el navegador Chromium para E2E testing |
 | 6 | **Configs de OpenCode** — Copia `opencode.jsonc`, `tui.json` y custom commands a `~/.config/opencode/` |
+
+---
+
+## Proveedores y modelos (100% gratis)
+
+Este setup está pensado para trabajar **sin pagar nada**. Se conectan varios proveedores para que nunca te quedes sin modelo, y cada uno se usa según la tarea.
+
+**Modelo por defecto: `google/gemini-3.8-flash`** — cuota generosa (~1.500 req/día), 1M de contexto, multimodal (texto + imágenes), rápido y gratis.
+
+| Proveedor | Cómo conectarlo | Modelos recomendados | Cuota gratis | Cuándo usarlo |
+|---|---|---|---|---|
+| **Google (Gemini)** | `/connect` → Google → API key de [AI Studio](https://aistudio.google.com) (sin tarjeta) | `google/gemini-3.8-flash` (default), `google/gemini-3.6-flash`, `google/gemini-3.5-flash-lite` | ~1.500 req/día | **Daily driver**: todo el trabajo del día a día |
+| **OpenRouter** | `/connect` → OpenRouter → API key de [openrouter.ai](https://openrouter.ai) (sin tarjeta) | `openrouter/z-ai/glm-5.2:free`, `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, `openrouter/google/gemini-3.8-flash` | ~50 req/día (1.000 al recargar $10 una sola vez) | Razonamiento profundo, código difícil, plan B |
+| **DeepSeek** | `/connect` → DeepSeek (API key en [platform.deepseek.com](https://platform.deepseek.com)) | `deepseek/deepseek-v4-flash` | Pago por tokens (muy barato) | Plan C / emergencias |
+| **Ollama (local)** | Ya configurado en `opencode.jsonc` | `ollama/gemma4-e4b`, `ollama/gemma4-e2b` | Ilimitado y offline | Privacidad, sin internet, tareas cortas (ver [Modelos locales](#modelos-locales-ollama)) |
+
+### Cambiar de modelo
+
+```text
+/models                                                     # En la TUI: modelo para esta sesión
+opencode run --model google/gemini-3.6-flash "tarea"        # Run puntual en la nube
+opencode run --model "openrouter/z-ai/glm-5.2:free" "x"     # Run puntual con OpenRouter
+```
+
+### Guía de decisión rápida
+
+| Necesidad | Modelo |
+|---|---|
+| Día a día (código, refactors, tests, respuestas) | `google/gemini-3.8-flash` |
+| Razonamiento profundo / problema complejo | `openrouter/z-ai/glm-5.2:free` o `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` |
+| Tareas con imágenes (UI, screenshots, diseño) | `google/gemini-3.8-flash` (multimodal) |
+| Si Google se cae o alcanzaste el límite | `deepseek/deepseek-v4-flash` |
+| Sin internet / datos sensibles / preguntas rápidas | `ollama/gemma4-e4b` (ver abajo) |
+
+> **Copilot:** tu cuenta de GitHub está conectada (OAuth), pero el plan actual de Copilot **ya no expone modelos seleccionables**, así que no aparecen en `/models`. No pierdas tiempo ahí.
+>
+> **Claude:** Claude Code (CLI) requiere plan de pago ($20/mes Pro o API por tokens). La app de Claude gratis es solo chat (web/desktop). Deliberadamente fuera del plan gratuito — se puede sumar después cuando lo necesites.
+
+---
+
+## Modelos locales (Ollama)
+
+Los modelos locales corren 100% en tu máquina (`ollama serve`, http://localhost:11434). Ventaja: gratis ilimitado, offline y privado. Desventaja: **son lentos para trabajo agéntico dentro de OpenCode**.
+
+### ¿Por qué son "demorados" dentro de OpenCode?
+
+OpenCode es un **agente**: trabaja en ciclos. Cada paso:
+
+1. Reenvía el contexto completo + definición de herramientas + historial de la sesión.
+2. El modelo decide qué herramienta usar (leer archivos, ejecutar comandos, editar).
+3. Repite hasta terminar la tarea.
+
+Un modelo local pequeño (Gemma 4 E2B/E4B ≈ 2–4B parámetros) procesa **cada paso lentamente** (varios segundos por token; sin GPU, aún peor). En una sesión larga con muchos pasos se vuelve inutilizable: esperas minutos por cada respuesta y puede quedarse sin contexto.
+
+**Regla de oro:** los modelos locales son para uso tipo *chat*, no tipo *agente*. Úsalos en la terminal de Ollama (fuera de OpenCode), o dentro de OpenCode solo para tareas puntuales y cortas.
+
+### Cuándo usarlos FUERA de OpenCode ✅
+
+- Preguntas rápidas de sintaxis, regex, explicaciones de un fragmento.
+- Escribir o resumir snippets cortos.
+- Sin internet (modo avión, VPN corporativa, entornos aislados).
+- Datos sensibles que no quieres mandar a la nube.
+- Probar/afinar prompts antes de usarlos con Gemini o GLM.
+- Relleno de texto o formato simple.
+
+### Comandos de Ollama (Windows)
+
+```powershell
+# Lista de modelos descargados
+ollama list
+
+# Descargar un modelo
+ollama pull gemma4-e4b
+ollama pull qwen3:8b          # recomendado para coding (si tienes ~8GB)
+
+# Chat interactivo (fuera de OpenCode)
+ollama run gemma4-e4b
+#   Dentro del chat:
+#     /bye        → salir
+#     /clear      → limpiar contexto
+#     /set        → opciones (ej: /set num_ctx 8192)
+#     /?          → ayuda
+
+# Chat de una sola pregunta (sin modo interactivo)
+ollama run gemma4-e4b "¿Qué hace este regex? ^\d{3}-\d{2}-\d{4}$"
+
+# Modelos cargados en memoria (RAM/VRAM usada)
+ollama ps
+
+# Descargar un modelo de memoria (queda en disco)
+ollama stop gemma4-e4b
+
+# Borrar un modelo del disco
+ollama rm gemma4-e4b
+
+# Levantar el servidor (OpenCode lo detecta solo en localhost:11434)
+ollama serve
+```
+
+También expone una API estilo OpenAI (útil para scripts):
+
+```powershell
+# GET http://localhost:11434/v1/models          → lista modelos
+# POST http://localhost:11434/v1/chat/completions → chat con {"model": "gemma4-e4b", ...}
+```
+
+### Usarlos dentro de OpenCode (con cautela ⚠️)
+
+```text
+/models  →  ollama/gemma4-e4b   (o gemma4-e2b)
+```
+
+- Solo tareas **cortas**: "renombra esta variable", "genera este snippet", "explica este archivo".
+- **No** uses el modelo local para sesiones largas, refactors grandes o tareas con muchas herramientas.
+- La config local vive en `opencode.jsonc` (bloque `provider.ollama` con baseURL `http://localhost:11434/v1`).
+
+### ¿Qué modelo local te conviene?
+
+| Modelo | Tamaño | Para qué | Requisito aprox. |
+|---|---|---|---|
+| `gemma4-e4b` (ya instalado) | 4B | General frugal, explicaciones, snippets | 4–6 GB RAM |
+| `gemma4-e2b` (ya instalado) | 2B | Muy ligero, texto simple, sin GPU | 2–3 GB RAM |
+| `qwen3:8b` / `qwen3-coder` | 8B | Coding mejor que Gemma | ~8 GB RAM (GPU recomendada) |
 
 ---
 
@@ -575,7 +700,7 @@ opencode-config/
 El repo ya está subido a GitHub en `main`. Cualquier cambio que hagas:
 
 ```bash
-cd ~/opencode-config  # o C:\Users\SF065\Desktop\opencode-config
+cd ~/opencode-config  # o C:\Users\Gamer\Desktop\Repositories\opencode-config
 git add .
 git commit -m "feat: añadir nuevo MCP de Docker"
 git push
@@ -614,17 +739,25 @@ Después de la instalación, verifica que todo funciona:
 opencode mcp list
 # Deberías ver: chrome-devtools ✓, playwright ✓, github ✓, etc.
 
-# 2. Ver versión de Node.js
+# 2. Ver proveedores conectados
+opencode auth list
+# Deberías ver: Google, OpenRouter, DeepSeek y Ollama
+
+# 3. Ver modelos disponibles
+opencode models
+# Deberías ver: google/gemini-3.8-flash, openrouter/z-ai/glm-5.2:free, ollama/gemma4-*
+
+# 4. Ver versión de Node.js
 node --version
 # Debería mostrar: v22.x
 
-# 3. Ver versión de OpenCode
+# 5. Ver versión de OpenCode
 opencode --version
 
-# 4. Probar un custom command (dentro de OpenCode)
+# 6. Probar un custom command (dentro de OpenCode)
 # /test
 
-# 5. Probar un MCP (dentro de OpenCode)
+# 7. Probar un MCP (dentro de OpenCode)
 # "usando chrome-devtools, navega a https://ejemplo.com y dime el título"
 ```
 
