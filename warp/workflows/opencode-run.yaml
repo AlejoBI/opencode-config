@@ -1,0 +1,8 @@
+name: OpenCode - Ejecutar proyecto
+command: 'Set-Location -LiteralPath "{{project}}"; Write-Host "Escribe /run-project dentro de OpenCode para coordinar el ciclo completo." -ForegroundColor Cyan; opencode'
+description: Abre un proyecto para coordinar requisitos, arquitectura, desarrollo, revisión y verificación
+tags: [opencode, proyecto, agentes]
+arguments:
+  - name: project
+    description: Ruta del proyecto
+    default_value: .

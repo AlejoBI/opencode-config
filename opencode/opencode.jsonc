@@ -1,64 +1,118 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "autoupdate": "notify",
-
-  // Modelo por defecto: Gemini Flash (gratis, ~1,500 req/día, 1M de contexto)
-  // Cambia en la TUI con /models cuando quieras otro para la sesión.
-  "model": "google/gemini-3.8-flash",
-
-  "provider": {
-    "ollama": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Ollama",
-      "options": {
-        "baseURL": "http://localhost:11434/v1"
-      },
-      "models": {
-        "gemma4-e4b": {
-          "name": "Gemma 4 E4B (local)",
-          "tool_call": true
-        },
-        "gemma4-e2b": {
-          "name": "Gemma 4 E2B (local)",
-          "tool_call": true
+  "update": "notify",
+  // Luna es el modelo económico de uso diario. Para tareas críticas puedes
+  // cambiar la variante desde /models o seleccionar otro modelo en la sesión.
+  "model": "openai/gpt-6-luna",
+  "default_agent": "build",
+  "formatter": true,
+  "experimental": {
+    "todo": true,
+    "subagent_depth": 1
+  },
+  "mcp": {
+    "servers": {
+      "github": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
+        "environment": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_TOKEN}"
         }
+      },
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "@playwright/mcp@latest"]
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "clickup": {
+        "type": "remote",
+        "url": "https://mcp.clickup.com/mcp"
       }
     }
   },
-
-  "mcp": {
-    "chrome-devtools": {
-      "type": "local",
-      "command": ["npx", "chrome-devtools-mcp@latest"],
-      "enabled": true
+  "permissions": [
+    // Regla base: las operaciones externas se revisan antes de ejecutarse.
+    // Las comprobaciones locales siguen siendo posibles; las reglas específicas
+    // de abajo cubren publicación, despliegue y MCPs con efectos externos.
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask"
     },
-    "playwright": {
-      "type": "local",
-      "command": ["npx", "@playwright/mcp@latest"],
-      "enabled": true
+    {
+      "action": "shell",
+      "resource": "npm publish *",
+      "effect": "ask"
     },
-    "github": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
-      "enabled": true,
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_TOKEN}"
-      }
+    {
+      "action": "shell",
+      "resource": "docker push *",
+      "effect": "ask"
     },
-    "sequential-thinking": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
-      "enabled": true
+    {
+      "action": "shell",
+      "resource": "vercel *",
+      "effect": "ask"
     },
-    "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "enabled": true
+    {
+      "action": "shell",
+      "resource": "railway *",
+      "effect": "ask"
     },
-    "fetch": {
-      "type": "local",
-      "command": ["npx", "-y", "mcp-fetch-server"],
-      "enabled": true
+    {
+      "action": "shell",
+      "resource": "supabase *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "flyctl *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr create *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr merge *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "gh release *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "Invoke-WebRequest *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "iwr *",
+      "effect": "ask"
+    },
+    // Los MCPs que pueden escribir en servicios externos siempre requieren
+    // aprobación explícita. El usuario debe revisar el preview antes de aceptar.
+    {
+      "action": "github_*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "clickup_*",
+      "resource": "*",
+      "effect": "ask"
     }
-  }
+  ]
 }

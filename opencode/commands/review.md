@@ -1,9 +1,10 @@
 ---
-description: Revisa el código sin modificar (plan mode)
-agent: plan
+description: Revisa cambios sin modificar el código
+agent: reviewer
+subagent: true
 ---
 
-Actúa como code reviewer senior. Revisa el código en el scope indicado o el proyecto completo.
+Actúa como code reviewer senior. Revisa el código en el scope indicado o el proyecto completo. No modifiques archivos.
 
 Evalúa:
 1. **Arquitectura** - ¿El diseño es sólido? ¿Acoplamiento excesivo?
@@ -13,5 +14,5 @@ Evalúa:
 5. **Buenas prácticas** - ¿Sigue estándares del lenguaje/framework?
 6. **Errores** - ¿Bugs evidentes? ¿Manejo de errores adecuado?
 
-Da sugerencias concretas con ejemplos de código si aplica.
+Da sugerencias concretas con ejemplos de código si aplica. Comprueba también formatter, linter, tests y build cuando existan.
 Prioriza los hallazgos por criticidad: 🔴 Alto / 🟡 Medio / 🟢 Bajo.

@@ -1,0 +1,8 @@
+name: OpenCode - Abrir proyecto
+command: 'Set-Location -LiteralPath "{{project}}"; opencode'
+description: Abre OpenCode dentro de un repositorio seleccionado
+tags: [opencode, desarrollo]
+arguments:
+  - name: project
+    description: Ruta absoluta o relativa del proyecto
+    default_value: .

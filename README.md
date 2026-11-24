@@ -1,6 +1,6 @@
 # OpenCode Config — Full Stack Engineering Setup
 
-Configuración portable de OpenCode para ingenieros full stack, con plan de modelos **100% gratis** (Gemini + OpenRouter + DeepSeek + Ollama local). Incluye 6 MCPs, 11 custom commands, keybinds personalizados, y scripts de instalación automática para cualquier máquina.
+Configuración portable de OpenCode para trabajo de producto digital, ingeniería full stack y automatización con agentes. Incluye agentes especializados, skills reutilizables, comandos de calidad, MCPs esenciales, keybinds personalizados y scripts de instalación para Windows.
 
 **Repo:** https://github.com/AlejoBI/opencode-config
 
@@ -11,18 +11,16 @@ Configuración portable de OpenCode para ingenieros full stack, con plan de mode
 - [Instalación rápida](#instalaci%C3%B3n-r%C3%A1pida)
 - [Prerrequisitos](#prerrequisitos)
 - [Qué instala el setup](#qu%C3%A9-instala-el-setup)
-- [Proveedores y modelos (100% gratis)](#proveedores-y-modelos-100-gratis)
-- [Modelos locales (Ollama)](#modelos-locales-ollama)
+- [Proveedores y modelos](#proveedores-y-modelos)
 - [MCPs configurados](#mcps-configurados)
-  - [Chrome DevTools MCP](#1-chrome-devtools-mcp)
-  - [Playwright MCP](#2-playwright-mcp)
-  - [GitHub MCP](#3-github-mcp)
-  - [Sequential Thinking MCP](#4-sequential-thinking-mcp)
-  - [Context7 MCP](#5-context7-mcp)
-  - [Fetch MCP](#6-fetch-mcp)
+  - [Playwright MCP](#playwright-mcp)
+  - [GitHub MCP](#github-mcp)
+  - [Context7 MCP](#context7-mcp)
 - [Custom commands](#custom-commands)
 - [Keybinds](#keybinds)
+- [Warp Workflows](#warp-workflows)
 - [Variables de entorno](#variables-de-entorno)
+- [Seguridad y publicación](#seguridad-y-publicaci%C3%B3n)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Cómo sincronizar entre máquinas](#c%C3%B3mo-sincronizar-entre-m%C3%A1quinas)
 - [Verificación](#verificaci%C3%B3n)
@@ -132,25 +130,22 @@ El script `setup.sh` (Unix) o `setup.bat` (Windows) hace automáticamente:
 |------|-------------|
 | 1 | **OpenCode** — Si no está instalado, lo instala (curl o npm) |
 | 2 | **PATH permanente** — Agrega `~/.opencode/bin` y `~/.node/` al PATH del sistema |
-| 3 | **Node.js 22** — Descarga e instala en `~/.node/` (necesario para chrome-devtools-mcp) |
+| 3 | **Node.js 22** — Descarga e instala en `~/.node/` (necesario para los MCP locales) |
 | 4 | **Variables de entorno** — Crea `~/.env`, lo configura para que se cargue automáticamente, y pregunta por GITHUB_TOKEN |
 | 5 | **Playwright Chromium** — Descarga el navegador Chromium para E2E testing |
 | 6 | **Configs de OpenCode** — Copia `opencode.jsonc`, `tui.json` y custom commands a `~/.config/opencode/` |
 
 ---
 
-## Proveedores y modelos (100% gratis)
+## Proveedores y modelos
 
-Este setup está pensado para trabajar **sin pagar nada**. Se conectan varios proveedores para que nunca te quedes sin modelo, y cada uno se usa según la tarea.
-
-**Modelo por defecto: `google/gemini-3.8-flash`** — cuota generosa (~1.500 req/día), 1M de contexto, multimodal (texto + imágenes), rápido y gratis.
+El modelo se elige con `/models` según disponibilidad y coste. La configuración no fija un ID porque el usuario utiliza modelos GPT compartidos y estos pueden cambiar.
 
 | Proveedor | Cómo conectarlo | Modelos recomendados | Cuota gratis | Cuándo usarlo |
 |---|---|---|---|---|
 | **Google (Gemini)** | `/connect` → Google → API key de [AI Studio](https://aistudio.google.com) (sin tarjeta) | `google/gemini-3.8-flash` (default), `google/gemini-3.6-flash`, `google/gemini-3.5-flash-lite` | ~1.500 req/día | **Daily driver**: todo el trabajo del día a día |
 | **OpenRouter** | `/connect` → OpenRouter → API key de [openrouter.ai](https://openrouter.ai) (sin tarjeta) | `openrouter/z-ai/glm-5.2:free`, `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, `openrouter/google/gemini-3.8-flash` | ~50 req/día (1.000 al recargar $10 una sola vez) | Razonamiento profundo, código difícil, plan B |
 | **DeepSeek** | `/connect` → DeepSeek (API key en [platform.deepseek.com](https://platform.deepseek.com)) | `deepseek/deepseek-v4-flash` | Pago por tokens (muy barato) | Plan C / emergencias |
-| **Ollama (local)** | Ya configurado en `opencode.jsonc` | `ollama/gemma4-e4b`, `ollama/gemma4-e2b` | Ilimitado y offline | Privacidad, sin internet, tareas cortas (ver [Modelos locales](#modelos-locales-ollama)) |
 
 ### Cambiar de modelo
 
@@ -164,103 +159,13 @@ opencode run --model "openrouter/z-ai/glm-5.2:free" "x"     # Run puntual con Op
 
 | Necesidad | Modelo |
 |---|---|
-| Día a día (código, refactors, tests, respuestas) | `google/gemini-3.8-flash` |
-| Razonamiento profundo / problema complejo | `openrouter/z-ai/glm-5.2:free` o `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` |
-| Tareas con imágenes (UI, screenshots, diseño) | `google/gemini-3.8-flash` (multimodal) |
-| Si Google se cae o alcanzaste el límite | `deepseek/deepseek-v4-flash` |
-| Sin internet / datos sensibles / preguntas rápidas | `ollama/gemma4-e4b` (ver abajo) |
+| Tareas mecánicas, documentación y exploración | Modelo GPT económico disponible |
+| Arquitectura, debugging complejo y revisión crítica | Modelo GPT de razonamiento disponible |
+| UI, screenshots y revisión visual | Modelo con entrada multimodal |
 
 > **Copilot:** tu cuenta de GitHub está conectada (OAuth), pero el plan actual de Copilot **ya no expone modelos seleccionables**, así que no aparecen en `/models`. No pierdas tiempo ahí.
 >
 > **Claude:** Claude Code (CLI) requiere plan de pago ($20/mes Pro o API por tokens). La app de Claude gratis es solo chat (web/desktop). Deliberadamente fuera del plan gratuito — se puede sumar después cuando lo necesites.
-
----
-
-## Modelos locales (Ollama)
-
-Los modelos locales corren 100% en tu máquina (`ollama serve`, http://localhost:11434). Ventaja: gratis ilimitado, offline y privado. Desventaja: **son lentos para trabajo agéntico dentro de OpenCode**.
-
-### ¿Por qué son "demorados" dentro de OpenCode?
-
-OpenCode es un **agente**: trabaja en ciclos. Cada paso:
-
-1. Reenvía el contexto completo + definición de herramientas + historial de la sesión.
-2. El modelo decide qué herramienta usar (leer archivos, ejecutar comandos, editar).
-3. Repite hasta terminar la tarea.
-
-Un modelo local pequeño (Gemma 4 E2B/E4B ≈ 2–4B parámetros) procesa **cada paso lentamente** (varios segundos por token; sin GPU, aún peor). En una sesión larga con muchos pasos se vuelve inutilizable: esperas minutos por cada respuesta y puede quedarse sin contexto.
-
-**Regla de oro:** los modelos locales son para uso tipo *chat*, no tipo *agente*. Úsalos en la terminal de Ollama (fuera de OpenCode), o dentro de OpenCode solo para tareas puntuales y cortas.
-
-### Cuándo usarlos FUERA de OpenCode ✅
-
-- Preguntas rápidas de sintaxis, regex, explicaciones de un fragmento.
-- Escribir o resumir snippets cortos.
-- Sin internet (modo avión, VPN corporativa, entornos aislados).
-- Datos sensibles que no quieres mandar a la nube.
-- Probar/afinar prompts antes de usarlos con Gemini o GLM.
-- Relleno de texto o formato simple.
-
-### Comandos de Ollama (Windows)
-
-```powershell
-# Lista de modelos descargados
-ollama list
-
-# Descargar un modelo
-ollama pull gemma4-e4b
-ollama pull qwen3:8b          # recomendado para coding (si tienes ~8GB)
-
-# Chat interactivo (fuera de OpenCode)
-ollama run gemma4-e4b
-#   Dentro del chat:
-#     /bye        → salir
-#     /clear      → limpiar contexto
-#     /set        → opciones (ej: /set num_ctx 8192)
-#     /?          → ayuda
-
-# Chat de una sola pregunta (sin modo interactivo)
-ollama run gemma4-e4b "¿Qué hace este regex? ^\d{3}-\d{2}-\d{4}$"
-
-# Modelos cargados en memoria (RAM/VRAM usada)
-ollama ps
-
-# Descargar un modelo de memoria (queda en disco)
-ollama stop gemma4-e4b
-
-# Borrar un modelo del disco
-ollama rm gemma4-e4b
-
-# Levantar el servidor (OpenCode lo detecta solo en localhost:11434)
-ollama serve
-```
-
-También expone una API estilo OpenAI (útil para scripts):
-
-```powershell
-# GET http://localhost:11434/v1/models          → lista modelos
-# POST http://localhost:11434/v1/chat/completions → chat con {"model": "gemma4-e4b", ...}
-```
-
-### Usarlos dentro de OpenCode (con cautela ⚠️)
-
-```text
-/models  →  ollama/gemma4-e4b   (o gemma4-e2b)
-```
-
-- Solo tareas **cortas**: "renombra esta variable", "genera este snippet", "explica este archivo".
-- **No** uses el modelo local para sesiones largas, refactors grandes o tareas con muchas herramientas.
-- La config local vive en `opencode.jsonc` (bloque `provider.ollama` con baseURL `http://localhost:11434/v1`).
-
-### ¿Qué modelo local te conviene?
-
-| Modelo | Tamaño | Para qué | Requisito aprox. |
-|---|---|---|---|
-| `gemma4-e4b` (ya instalado) | 4B | General frugal, explicaciones, snippets | 4–6 GB RAM |
-| `gemma4-e2b` (ya instalado) | 2B | Muy ligero, texto simple, sin GPU | 2–3 GB RAM |
-| `qwen3:8b` / `qwen3-coder` | 8B | Coding mejor que Gemma | ~8 GB RAM (GPU recomendada) |
-
----
 
 ## MCPs configurados
 
@@ -268,35 +173,16 @@ También expone una API estilo OpenAI (útil para scripts):
 
 | # | MCP | Tipo | Versión | Función |
 |---|-----|------|---------|---------|
-| 1 | **Chrome DevTools** | local | `chrome-devtools-mcp@latest` | Rendimiento web, navegación, debugging visual |
-| 2 | **Playwright** | local | `@playwright/mcp@latest` | E2E testing cross-browser (Chromium + Firefox + WebKit) |
-| 3 | **GitHub** | local | `@modelcontextprotocol/server-github` | PRs, issues, code review, repos |
-| 4 | **Sequential Thinking** | local | `@modelcontextprotocol/server-sequential-thinking` | Razonamiento paso a paso para problemas complejos |
-| 5 | **Context7** | remote | `https://mcp.context7.com/mcp` | Documentación técnica bajo demanda |
-| 6 | **Fetch** | local | `@modelcontextprotocol/server-fetch` | APIs externas, web scraping |
+| 1 | **Playwright** | local | `@playwright/mcp@latest` | E2E testing, screenshots y revisión visual |
+| 2 | **GitHub** | local | `@modelcontextprotocol/server-github` | PRs, issues, code review y repos |
+| 3 | **Context7** | remote | `https://mcp.context7.com/mcp` | Documentación técnica bajo demanda |
+| 4 | **ClickUp** | remote | `https://mcp.clickup.com/mcp` | Seguimiento operativo, proyectos y tareas |
+
+Chrome DevTools, Fetch y otros MCP se añaden cuando exista una necesidad concreta. Menos servidores reducen el contexto y los puntos de fallo.
 
 ### Configuración por MCP
 
-#### 1. Chrome DevTools MCP
-
-**Qué hace:** Controla Chrome/Chromium para navegar, medir rendimiento (Core Web Vitals, LCP, FCP, CLS), tomar screenshots, inspeccionar red, auditar accesibilidad, y debugging visual.
-
-**Usa Puppeteer** para conectarse a Chrome. Si no tienes Chrome instalado, Puppeteer descarga Chromium automáticamente.
-
-**Configuración:** Ninguna adicional. Se instala con `npx chrome-devtools-mcp@latest`.
-
-**Ejemplos de uso en OpenCode:**
-```
-/usando chrome-devtools, navega a mi-app.com y dime las métricas Core Web Vitals
-/usando chrome-devtools, haz click en el botón de login y captura las peticiones de red
-/usando chrome-devtools, toma un screenshot de la página de inicio
-```
-
-**Más info:** https://github.com/ChromeDevTools/chrome-devtools-mcp
-
----
-
-#### 2. Playwright MCP
+#### Playwright MCP
 
 **Qué hace:** E2E testing automatizado. Soporta Chromium, Firefox y WebKit (Safari). Usa el árbol de accesibilidad en vez de screenshots, lo que es más preciso y consume menos tokens.
 
@@ -383,23 +269,7 @@ opencode mcp list
 
 ---
 
-#### 4. Sequential Thinking MCP
-
-**Qué hace:** Ayuda a descomponer problemas complejos en pasos manejables. Esencial para debugging, planificación de arquitectura, y problemas de lógica.
-
-**Configuración:** Ninguna. Se instala con `npx @modelcontextprotocol/server-sequential-thinking`.
-
-**Ejemplos de uso:**
-```
-/usando sequential-thinking, descompón el problema de performance que tenemos en el endpoint /api/users
-/usando sequential-thinking, planifica la migración de la base de datos de SQLite a Postgres
-```
-
-**Más info:** https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking
-
----
-
-#### 5. Context7 MCP
+#### Context7 MCP
 
 **Qué hace:** Busca documentación técnica actualizada de librerías, frameworks y herramientas al vuelo. No necesitas salir de OpenCode para buscar docs.
 
@@ -415,22 +285,6 @@ opencode mcp list
 
 ---
 
-#### 6. Fetch MCP
-
-**Qué hace:** Hace peticiones HTTP a APIs externas. Útil para consultar APIs REST, web scraping simple, y obtener datos de servicios externos.
-
-**Configuración:** Ninguna. Se instala con `npx @modelcontextprotocol/server-fetch`.
-
-**Ejemplos de uso:**
-```
-/usando fetch, haz una petición GET a https://api.github.com/repos/AlejoBI/opencode-config
-/usando fetch, obtén el contenido de https://ejemplo.com/api/data
-```
-
-**Más info:** https://github.com/modelcontextprotocol/servers/tree/main/src/fetch
-
----
-
 ## Custom commands
 
 Los custom commands se usan escribiendo `/comando` dentro de OpenCode (TUI o Desktop).
@@ -443,7 +297,7 @@ Están definidos en `opencode/commands/*.md` y se copian automáticamente a `~/.
 |---------|--------|-------------|
 | `/commit` | build | Analiza el diff y genera commit estructurado (Conventional Commits) |
 | `/pr` | build | Crea Pull Request en GitHub con descripción detallada |
-| `/review` | plan | Code review automático (solo lectura, no modifica) |
+| `/review` | reviewer | Code review automático (solo lectura, no modifica) |
 | `/test` | build | Corre tests con cobertura y sugiere fixes |
 | `/deploy` | build | Build + test + deploy según el entorno |
 | `/migrate` | build | Gestiona migraciones de base de datos |
@@ -452,6 +306,15 @@ Están definidos en `opencode/commands/*.md` y se copian automáticamente a `~/.
 | `/docs` | build | Busca documentación técnica con Context7 MCP |
 | `/clean` | build | Limpia cachés, contenedores y dependencias |
 | `/diagram` | plan | Genera diagrama Mermaid de la arquitectura del proyecto |
+| `/project-audit` | solution-architect | Auditoría de producto, arquitectura y calidad |
+| `/verify` | verifier | Ejecuta gates de calidad sin modificar |
+| `/proposal` | business-analyst | Convierte una necesidad en propuesta |
+| `/project-docs` | planner | Revisa la documentación necesaria |
+| `/organize` | technical-writer | Organiza información desordenada |
+| `/publish-clickup` | clickup-organizer | Revisa y publica una organización aprobada en ClickUp |
+| `/engineering-docs` | technical-writer | Diseña o revisa la documentación completa de ingeniería |
+| `/project-init` | build | Audita y prepara ESLint, Prettier, typecheck, tests y CI según el stack |
+| `/run-project` | delivery-orchestrator | Coordina el ciclo completo con agentes especializados |
 
 ### Detalle por comando
 
@@ -493,7 +356,7 @@ Crea un Pull Request en GitHub usando el GitHub MCP. Incluye:
 - Checklist de code review
 
 #### `/review`
-**Agent:** plan (read-only) | **Formato:** `/review` o `/review src/archivo.ts`
+**Agent:** reviewer (read-only) | **Formato:** `/review` o `/review src/archivo.ts`
 
 Hace code review del proyecto completo o de archivos específicos. Evalúa:
 - **Arquitectura** — diseño, acoplamiento
@@ -674,6 +537,20 @@ opencode-config/
 ├── .gitignore
 ├── .env.example                # Template de variables de entorno
 ├── README.md                   # Este archivo
+├── templates/                  # Plantillas de proyectos y documentación de ingeniería
+│   ├── project-context.md
+│   ├── project-profiles/        # Perfiles por tipo de proyecto
+│   ├── requirements.md
+│   ├── architecture.md
+│   ├── adr.md
+│   ├── technical-plan.md
+│   ├── development-task.md
+│   ├── test-plan.md
+│   ├── release-checklist.md
+│   ├── change-request.md
+│   └── project-status.md
+├── warp/
+│   └── workflows/              # Accesos rápidos de Warp para abrir OpenCode
 └── opencode/
     ├── opencode.jsonc          # Config global de OpenCode + MCPs
     ├── tui.json                # Keybinds personalizados
@@ -688,8 +565,59 @@ opencode-config/
         ├── fix.md
         ├── docs.md
         ├── clean.md
-        └── diagram.md
+        ├── diagram.md
+        ├── engineering-docs.md
+        ├── project-init.md
+        └── run-project.md
+    ├── agents/                  # Agentes especializados
+    └── skills/                  # Skills reutilizables
 ```
+
+---
+
+## Warp Workflows
+
+Los workflows se copian a la carpeta local de Warp en Windows:
+
+```text
+%APPDATA%\warp\Warp\data\workflows\
+```
+
+En Warp se buscan con `Ctrl+Shift+R` o desde `Ctrl+P`. Cada workflow abre OpenCode en la ruta indicada y muestra el comando que debes escribir dentro de OpenCode.
+
+Workflows incluidos:
+
+- `OpenCode - Abrir proyecto`
+- `OpenCode - Iniciar proyecto`
+- `OpenCode - Ejecutar proyecto`
+- `OpenCode - Documentación de ingeniería`
+- `OpenCode - Verificar calidad`
+- `OpenCode - Ayuda rápida`
+
+---
+
+## Seguridad y publicación
+
+El comportamiento predeterminado es **local por defecto**. Los agentes pueden
+leer, analizar, editar, probar y construir localmente, pero no deben publicar
+resultados automáticamente.
+
+Antes de cualquier operación externa deben:
+
+1. ejecutar los quality gates disponibles;
+2. mostrar un preview con el comando exacto, entorno, cambios y riesgos;
+3. esperar confirmación explícita para esa operación concreta;
+4. ejecutar únicamente lo aprobado y reportar la evidencia.
+
+Esto aplica a `git push`, PRs y releases de GitHub, publicación de paquetes,
+`docker push`, despliegues en Vercel/Railway/Supabase/Fly.io, migraciones
+remotas y escrituras en ClickUp. Dev/staging también son entornos externos y
+requieren confirmación; producción requiere una confirmación separada.
+
+La configuración de `opencode.jsonc` solicita aprobación para esos comandos y
+para las herramientas de GitHub y ClickUp. Las instrucciones de seguridad no
+sustituyen la revisión humana: pasar los tests nunca equivale a autorizar un
+push o un deploy.
 
 ---
 
@@ -737,15 +665,15 @@ Después de la instalación, verifica que todo funciona:
 ```bash
 # 1. Listar MCPs
 opencode mcp list
-# Deberías ver: chrome-devtools ✓, playwright ✓, github ✓, etc.
+# Deberías ver: playwright ✓, github ✓ y context7 ✓.
 
 # 2. Ver proveedores conectados
 opencode auth list
-# Deberías ver: Google, OpenRouter, DeepSeek y Ollama
+# Deberías ver los proveedores autenticados que tengas configurados.
 
 # 3. Ver modelos disponibles
 opencode models
-# Deberías ver: google/gemini-3.8-flash, openrouter/z-ai/glm-5.2:free, ollama/gemma4-*
+# Selecciona el modelo GPT compartido desde /models.
 
 # 4. Ver versión de Node.js
 node --version
@@ -758,7 +686,7 @@ opencode --version
 # /test
 
 # 7. Probar un MCP (dentro de OpenCode)
-# "usando chrome-devtools, navega a https://ejemplo.com y dime el título"
+# "usando playwright, abre https://ejemplo.com y dime el título"
 ```
 
 ### Quick check de salud
@@ -801,19 +729,6 @@ echo 'export GITHUB_TOKEN=ghp_TU_TOKEN_AQUI' >> ~/.env
 source ~/.env
 ```
 
-### `chrome-devtools` MCP falla
-
-**Causa posible:** Node.js < 18 o Chrome no instalado.
-
-**Solución:**
-```bash
-# Verificar Node.js
-node --version
-
-# Chrome DevTools MCP descarga Chromium automáticamente si no hay Chrome
-# Asegúrate de tener Node.js 18+
-```
-
 ### `opencode` no se encuentra después de instalar
 
 **Causa:** El PATH no se actualizó en la terminal actual.
@@ -841,7 +756,7 @@ $env:PATH = "$env:USERPROFILE\.opencode\bin;$env:PATH"
 
 **Solución:** Instalar Git (ver [Prerrequisitos](#prerrequisitos)) y volver a ejecutar el setup.
 
-### Error `Unexpected token import` con chrome-devtools-mcp
+### Error `Unexpected token import` con un MCP local
 
 **Causa:** Node.js versión 8 (la que viene con algunos sistemas).
 
@@ -858,7 +773,7 @@ node --version   # Debe ser v22.x
 ### Agregar un nuevo MCP
 
 1. Edita `opencode/opencode.jsonc`
-2. Añade la configuración del MCP en la sección `mcp`
+2. Añade la configuración del MCP bajo `mcp.servers` usando la sintaxis V2
 3. Haz commit y push
 4. En las otras máquinas: `git pull && bash setup.sh`
 
@@ -872,6 +787,12 @@ node --version   # Debe ser v22.x
 
 1. Edita `opencode/tui.json`
 2. Haz commit y push
+
+### Agregar un agente o skill
+
+- Agentes reutilizables: `opencode/agents/<nombre>.md`
+- Skills reutilizables: `opencode/skills/<nombre>/SKILL.md`
+- El setup los copia a la configuración global de OpenCode.
 
 ### Personalización local (solo esta máquina)
 

@@ -1,0 +1,8 @@
+name: OpenCode - Documentación de ingeniería
+command: 'Set-Location -LiteralPath "{{project}}"; Write-Host "Escribe /engineering-docs dentro de OpenCode para revisar la documentación." -ForegroundColor Cyan; opencode'
+description: Abre un proyecto para revisar requisitos, arquitectura, ADRs, pruebas y trazabilidad
+tags: [opencode, documentación, ingeniería]
+arguments:
+  - name: project
+    description: Ruta del proyecto
+    default_value: .

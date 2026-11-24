@@ -10,7 +10,7 @@
 # Hace TODO:
 #   1. Instala OpenCode si no está presente
 #   2. Agrega opencode y Node.js 22 al PATH permanentemente
-#   3. Instala Node.js 22 en ~/.node/ (necesario para chrome-devtools-mcp)
+#   3. Instala Node.js 22 en ~/.node/ (necesario para MCPs locales)
 #   4. Configura variables de entorno (GITHUB_TOKEN, etc.)
 #   5. Copia configs globales y custom commands
 # ─────────────────────────────────────────────────────────────
@@ -19,6 +19,7 @@ set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 OPENCODE_CONFIG_DIR="$HOME/.config/opencode"
+WARP_WORKFLOW_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/warp-terminal/workflows"
 ENV_FILE="$HOME/.env"
 BASHRC="$HOME/.bashrc"
 ZSHRC="$HOME/.zshrc"
@@ -46,15 +47,15 @@ if ! command -v opencode &>/dev/null; then
 
   # Intentar método oficial
   if command -v curl &>/dev/null; then
-    echo "  Ejecutando: curl -fsSL https://opencode.ai/install | bash"
-    curl -fsSL https://opencode.ai/install | bash || true
+    echo "  Ejecutando: curl -fsSL https://opencode.ai/v2/install | bash"
+    curl -fsSL https://opencode.ai/v2/install | bash || true
   fi
 
   # Si sigue sin funcionar, intentar con npm
   if ! command -v opencode &>/dev/null; then
     if command -v npm &>/dev/null; then
-      echo "  Fallback: npm install -g opencode-ai"
-      npm install -g opencode-ai 2>/dev/null || true
+      echo "  Fallback: npm install -g @opencode/cli"
+      npm install -g @opencode/cli 2>/dev/null || true
     fi
   fi
 
@@ -64,8 +65,8 @@ if ! command -v opencode &>/dev/null; then
   else
     echo -e "  ${RED}✗ No se pudo instalar OpenCode automáticamente.${NC}"
     echo "    Instálalo manualmente:"
-    echo "      curl -fsSL https://opencode.ai/install | bash"
-    echo "    O con npm: npm install -g opencode-ai"
+      echo "      curl -fsSL https://opencode.ai/v2/install | bash"
+      echo "    O con npm: npm install -g @opencode/cli"
     echo "    Luego ejecuta este script de nuevo."
     exit 1
   fi
@@ -311,7 +312,7 @@ fi
 # ──────────────────────────────────────────────
 echo -e "${BLUE}[6/7]${NC} Configuración de OpenCode..."
 
-mkdir -p "$OPENCODE_CONFIG_DIR/commands"
+mkdir -p "$OPENCODE_CONFIG_DIR/commands" "$OPENCODE_CONFIG_DIR/agents" "$OPENCODE_CONFIG_DIR/skills"
 
 echo "   → opencode.jsonc"
 cp "$DOTFILES_DIR/opencode/opencode.jsonc" "$OPENCODE_CONFIG_DIR/opencode.jsonc"
@@ -322,7 +323,20 @@ cp "$DOTFILES_DIR/opencode/tui.json" "$OPENCODE_CONFIG_DIR/tui.json"
 echo "   → custom commands"
 cp "$DOTFILES_DIR/opencode/commands/"*.md "$OPENCODE_CONFIG_DIR/commands/" 2>/dev/null
 
+echo "   → custom agents"
+cp -R "$DOTFILES_DIR/opencode/agents/"* "$OPENCODE_CONFIG_DIR/agents/" 2>/dev/null
+
+echo "   → reusable skills"
+cp -R "$DOTFILES_DIR/opencode/skills/"* "$OPENCODE_CONFIG_DIR/skills/" 2>/dev/null
+
 echo -e "  ${GREEN}✓ Configuración copiada${NC}"
+
+# ──────────────────────────────────────────────
+# Workflows de Warp
+# ──────────────────────────────────────────────
+mkdir -p "$WARP_WORKFLOW_DIR"
+cp "$DOTFILES_DIR/warp/workflows/"*.yaml "$WARP_WORKFLOW_DIR/" 2>/dev/null || true
+echo -e "  ${GREEN}✓ Workflows de Warp copiados${NC}"
 
 # ──────────────────────────────────────────────
 # 7. Resumen final
@@ -333,16 +347,14 @@ echo -e "${GREEN}║${NC}  ✅  Configuración completada                       
 echo -e "${GREEN}╚══════════════════════════════════════════════════════╝${NC}"
 echo ""
 echo -e "  ${BLUE}MCPs configurados:${NC}"
-echo -e "    ${GREEN}✓${NC} chrome-devtools   (rendimiento y browser)"
 echo -e "    ${GREEN}✓${NC} playwright         (E2E testing)"
 echo -e "    ${GREEN}✓${NC} github             (PRs, issues, code review)"
-echo -e "    ${GREEN}✓${NC} sequential-thinking (razonamiento paso a paso)"
 echo -e "    ${GREEN}✓${NC} context7           (documentación técnica)"
-echo -e "    ${GREEN}✓${NC} fetch              (APIs externas)"
+echo -e "    ${GREEN}✓${NC} clickup            (seguimiento de proyectos y tareas)"
 echo ""
 echo -e "  ${BLUE}Custom commands:${NC}"
-echo -e "    /commit  /pr  /review  /test  /deploy"
-echo -e "    /migrate /log /fix     /docs  /clean  /diagram"
+echo -e "    /commit /pr /review /test /deploy /migrate /log /fix /docs"
+echo -e "    /clean /diagram /project-audit /verify /proposal /project-docs /engineering-docs /project-init /run-project"
 echo ""
 echo -e "  ${BLUE}Próximos pasos:${NC}"
 echo -e "    1. Abre una NUEVA terminal (o: source ~/.bashrc)"
@@ -361,7 +373,10 @@ echo ""
 REPO_DIR="${REPO_DIR:-$DOTFILES_DIR}"
 if [ -d "$REPO_DIR/.git" ]; then
   mkdir -p "$REPO_DIR/opencode/commands"
+  mkdir -p "$REPO_DIR/opencode/agents" "$REPO_DIR/opencode/skills"
   cp "$DOTFILES_DIR/opencode/opencode.jsonc" "$REPO_DIR/opencode/opencode.jsonc"
   cp "$DOTFILES_DIR/opencode/tui.json" "$REPO_DIR/opencode/tui.json"
   cp "$DOTFILES_DIR/opencode/commands/"*.md "$REPO_DIR/opencode/commands/" 2>/dev/null || true
+  cp -R "$DOTFILES_DIR/opencode/agents/"* "$REPO_DIR/opencode/agents/" 2>/dev/null || true
+  cp -R "$DOTFILES_DIR/opencode/skills/"* "$REPO_DIR/opencode/skills/" 2>/dev/null || true
 fi

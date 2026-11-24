@@ -1,0 +1,8 @@
+name: OpenCode - Verificar calidad
+command: 'Set-Location -LiteralPath "{{project}}"; Write-Host "Escribe /verify dentro de OpenCode para ejecutar los quality gates." -ForegroundColor Cyan; opencode'
+description: Abre un proyecto para ejecutar formatter, lint, typecheck, tests, build y E2E cuando existan
+tags: [opencode, calidad, testing]
+arguments:
+  - name: project
+    description: Ruta del proyecto
+    default_value: .

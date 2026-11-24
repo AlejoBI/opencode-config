@@ -1,0 +1,8 @@
+name: OpenCode - Iniciar proyecto
+command: 'Set-Location -LiteralPath "{{project}}"; Write-Host "Escribe /project-init dentro de OpenCode para preparar el proyecto." -ForegroundColor Cyan; opencode'
+description: Abre un proyecto para auditar y preparar ESLint, Prettier, typecheck, tests y CI
+tags: [opencode, calidad, eslint, prettier]
+arguments:
+  - name: project
+    description: Ruta del proyecto que quieres preparar
+    default_value: .

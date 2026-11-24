@@ -21,6 +21,7 @@ set "DOTFILES_DIR=%~dp0"
 set "OPENCODE_CONFIG_DIR=%USERPROFILE%\.config\opencode"
 set "NODE_DIR=%USERPROFILE%\.node"
 set "ENV_FILE=%USERPROFILE%\.env"
+set "WARP_WORKFLOW_DIR=%APPDATA%\warp\Warp\data\workflows"
 
 echo.
 echo ============================================
@@ -40,8 +41,8 @@ if %ERRORLEVEL% NEQ 0 (
     :: Intentar con npm primero
     where npm >nul 2>&1
     if !ERRORLEVEL! EQU 0 (
-        echo   Ejecutando: npm install -g opencode-ai
-        npm install -g opencode-ai 2>nul
+        echo   Ejecutando: npm install -g @opencode/cli
+        npm install -g @opencode/cli 2>nul
     )
 
     :: Si no funciono, intentar con Git Bash
@@ -49,8 +50,8 @@ if %ERRORLEVEL% NEQ 0 (
     if !ERRORLEVEL! NEQ 0 (
         where bash >nul 2>&1
         if !ERRORLEVEL! EQU 0 (
-            echo   Ejecutando: curl -fsSL https://opencode.ai/install ^| bash
-            bash -c "curl -fsSL https://opencode.ai/install | bash" 2>nul
+            echo   Ejecutando: curl -fsSL https://opencode.ai/v2/install ^| bash
+            bash -c "curl -fsSL https://opencode.ai/v2/install | bash" 2>nul
         )
     )
 
@@ -62,10 +63,9 @@ if %ERRORLEVEL% NEQ 0 (
         echo   [ERROR] No se pudo instalar OpenCode automaticamente.
         echo          Instalalo manualmente y vuelve a ejecutar este script.
         echo          Opciones:
-        echo            - npm install -g opencode-ai
-        echo            - Desde Git Bash: curl -fsSL https://opencode.ai/install ^| bash
-        echo            - scoope install opencode
-        echo            - choco install opencode
+        echo            - npm install -g @opencode/cli
+        echo            - Desde Git Bash: curl -fsSL https://opencode.ai/v2/install ^| bash
+        echo            - Descargar el binario Windows desde opencode.ai
         pause
         exit /b 1
     )
@@ -217,6 +217,8 @@ echo [6/7] Configuracion de OpenCode...
 
 if not exist "%OPENCODE_CONFIG_DIR%" mkdir "%OPENCODE_CONFIG_DIR%"
 if not exist "%OPENCODE_CONFIG_DIR%\commands" mkdir "%OPENCODE_CONFIG_DIR%\commands"
+if not exist "%OPENCODE_CONFIG_DIR%\agents" mkdir "%OPENCODE_CONFIG_DIR%\agents"
+if not exist "%OPENCODE_CONFIG_DIR%\skills" mkdir "%OPENCODE_CONFIG_DIR%\skills"
 
 echo    - opencode.jsonc
 copy /Y "%DOTFILES_DIR%opencode\opencode.jsonc" "%OPENCODE_CONFIG_DIR%\opencode.jsonc" >nul
@@ -229,7 +231,22 @@ if exist "%DOTFILES_DIR%opencode\commands\*.md" (
     copy /Y "%DOTFILES_DIR%opencode\commands\*.md" "%OPENCODE_CONFIG_DIR%\commands\" >nul
 )
 
+echo    - custom agents
+xcopy /E /I /Y "%DOTFILES_DIR%opencode\agents" "%OPENCODE_CONFIG_DIR%\agents" >nul
+
+echo    - reusable skills
+xcopy /E /I /Y "%DOTFILES_DIR%opencode\skills" "%OPENCODE_CONFIG_DIR%\skills" >nul
+
 echo   [OK] Configuracion copiada
+
+:: ──────────────────────────────────────────────
+:: Workflows de Warp
+:: ──────────────────────────────────────────────
+if not exist "%WARP_WORKFLOW_DIR%" mkdir "%WARP_WORKFLOW_DIR%"
+if exist "%DOTFILES_DIR%warp\workflows\*.yaml" (
+    copy /Y "%DOTFILES_DIR%warp\workflows\*.yaml" "%WARP_WORKFLOW_DIR%\" >nul
+    echo   [OK] Workflows de Warp copiados
+)
 
 :: ──────────────────────────────────────────────
 :: 7. Resumen final
@@ -240,16 +257,14 @@ echo   ✅  Configuracion completada
 echo ============================================
 echo.
 echo   MCPs configurados:
-echo     [OK] chrome-devtools    (rendimiento y browser)
 echo     [OK] playwright          (E2E testing)
 echo     [OK] github              (PRs, issues, code review)
-echo     [OK] sequential-thinking (razonamiento paso a paso)
 echo     [OK] context7            (documentacion tecnica)
-echo     [OK] fetch               (APIs externas)
+echo     [OK] clickup             (seguimiento de proyectos y tareas)
 echo.
 echo   Custom commands:
-echo     /commit  /pr  /review  /test  /deploy
-echo     /migrate /log /fix     /docs  /clean  /diagram
+echo     /commit /pr /review /test /deploy /migrate /log /fix /docs
+echo     /clean /diagram /project-audit /verify /proposal /project-docs /engineering-docs /project-init /run-project
 echo.
 echo   Proximos pasos:
 echo     1. CIERRA y ABRE una NUEVA terminal (para que el PATH surta efecto)
