@@ -314,7 +314,7 @@ Están definidos en `opencode/commands/*.md` y se copian automáticamente a `~/.
 | `/publish-clickup` | clickup-organizer | Revisa y publica una organización aprobada en ClickUp |
 | `/engineering-docs` | technical-writer | Diseña o revisa la documentación completa de ingeniería |
 | `/project-init` | build | Audita y prepara ESLint, Prettier, typecheck, tests y CI según el stack |
-| `/run-project` | delivery-orchestrator | Coordina el ciclo completo con agentes especializados |
+| `/run-project` | delivery-orchestrator | Coordina y verifica el ciclo completo; continúa automáticamente lo local |
 
 ### Detalle por comando
 
@@ -376,17 +376,39 @@ Detecta el framework de tests (Vitest, Jest, Mocha, PyTest, etc.), ejecuta los t
 #### `/deploy`
 **Agent:** build | **Formato:** `/deploy dev` o `/deploy prod`
 
-Ejecuta el pipeline de deploy:
+Prepara y ejecuta el pipeline de deploy únicamente después de una aprobación
+explícita para el entorno concreto:
 1. Detecta el stack (package.json, Dockerfile, vercel.json, etc.)
 2. Corre build
 3. Ejecuta tests
-4. Si es prod, pide confirmación
-5. Despliega y reporta URL
+4. Muestra el preview del comando, entorno, cambios y riesgos
+5. Pide confirmación incluso para dev/staging
+6. Despliega y reporta URL solo después de la confirmación
 
 #### `/migrate`
 **Agent:** build | **Formato:** `/migrate create <nombre>`, `/migrate run`, `/migrate rollback`, `/migrate status`
 
 Detecta el ORM/configuración (Prisma, TypeORM, Drizzle, Knex, Alembic, etc.) y usa los comandos apropiados.
+
+Las migraciones remotas siempre requieren preview y confirmación separada.
+
+#### `/run-project`
+**Agent:** delivery-orchestrator | **Formato:** `/run-project "objetivo"`
+
+Coordina el ciclo completo usando el modo `autonomous-local` por defecto:
+
+```text
+contexto → requisitos → arquitectura/plan → build → review → verify → documentación
+```
+
+Continúa automáticamente entre fases cuando el trabajo permanece dentro del
+repositorio local. Si reviewer o verifier encuentran un fallo corregible,
+delegan la corrección y repiten el ciclo hasta dos veces por fase.
+
+Usa `modo: guided` para detenerse después de cada fase. En ambos modos exige
+aprobación antes de instalar dependencias, leer secretos, usar Firebase real,
+escribir en GitHub/ClickUp, crear commits no solicitados, hacer push, publicar,
+migrar o desplegar.
 
 #### `/log`
 **Agent:** build | **Formato:** `/log` o `/log "error de conexión"`
@@ -593,6 +615,24 @@ Workflows incluidos:
 - `OpenCode - Documentación de ingeniería`
 - `OpenCode - Verificar calidad`
 - `OpenCode - Ayuda rápida`
+
+---
+
+## Perfil de PowerShell (Windows)
+
+El perfil versionado en `powershell/Microsoft.PowerShell_profile.ps1` muestra
+la bienvenida, los workflows disponibles y los pasos para iniciar OpenCode.
+El instalador `setup.bat` lo copia a los perfiles de Windows PowerShell y
+PowerShell 7:
+
+```text
+%USERPROFILE%\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
+%USERPROFILE%\Documents\PowerShell\Microsoft.PowerShell_profile.ps1
+```
+
+Después de ejecutar el instalador, abre una nueva ventana de PowerShell para
+ver el perfil. Al reinstalar en otro ordenador, vuelve a ejecutar `setup.bat`
+para copiar la versión actual del repositorio.
 
 ---
 

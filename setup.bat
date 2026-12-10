@@ -22,6 +22,8 @@ set "OPENCODE_CONFIG_DIR=%USERPROFILE%\.config\opencode"
 set "NODE_DIR=%USERPROFILE%\.node"
 set "ENV_FILE=%USERPROFILE%\.env"
 set "WARP_WORKFLOW_DIR=%APPDATA%\warp\Warp\data\workflows"
+set "POWERSHELL_PROFILE_DIR=%USERPROFILE%\Documents\WindowsPowerShell"
+set "POWERSHELL7_PROFILE_DIR=%USERPROFILE%\Documents\PowerShell"
 
 echo.
 echo ============================================
@@ -246,6 +248,22 @@ if not exist "%WARP_WORKFLOW_DIR%" mkdir "%WARP_WORKFLOW_DIR%"
 if exist "%DOTFILES_DIR%warp\workflows\*.yaml" (
     copy /Y "%DOTFILES_DIR%warp\workflows\*.yaml" "%WARP_WORKFLOW_DIR%\" >nul
     echo   [OK] Workflows de Warp copiados
+)
+
+:: Perfil de PowerShell
+if not exist "%POWERSHELL_PROFILE_DIR%" mkdir "%POWERSHELL_PROFILE_DIR%"
+copy /Y "%DOTFILES_DIR%powershell\Microsoft.PowerShell_profile.ps1" "%POWERSHELL_PROFILE_DIR%\Microsoft.PowerShell_profile.ps1" >nul
+if !ERRORLEVEL! EQU 0 (
+    echo   [OK] Perfil de PowerShell instalado
+) else (
+    echo   [WARN] No se pudo instalar el perfil de PowerShell
+)
+if not exist "%POWERSHELL7_PROFILE_DIR%" mkdir "%POWERSHELL7_PROFILE_DIR%"
+copy /Y "%DOTFILES_DIR%powershell\Microsoft.PowerShell_profile.ps1" "%POWERSHELL7_PROFILE_DIR%\Microsoft.PowerShell_profile.ps1" >nul
+if !ERRORLEVEL! EQU 0 (
+    echo   [OK] Perfil de PowerShell 7 instalado
+) else (
+    echo   [WARN] No se pudo instalar el perfil de PowerShell 7
 )
 
 :: ──────────────────────────────────────────────
