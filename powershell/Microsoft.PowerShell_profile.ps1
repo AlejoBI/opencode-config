@@ -1,4 +1,4 @@
-# Inicializa nvm-windows para sesiones donde Windows no haya refrescado el entorno.
+﻿# Inicializa nvm-windows para sesiones donde Windows no haya refrescado el entorno.
 if (-not $env:NVM_HOME) {
     $env:NVM_HOME = [Environment]::GetEnvironmentVariable('NVM_HOME', 'User')
     if (-not $env:NVM_HOME) { $env:NVM_HOME = Join-Path $env:APPDATA 'nvm' }
