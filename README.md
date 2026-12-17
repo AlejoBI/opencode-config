@@ -19,6 +19,7 @@ Configuración portable de OpenCode para trabajo de producto digital, ingenierí
 - [Custom commands](#custom-commands)
 - [Keybinds](#keybinds)
 - [Warp Workflows](#warp-workflows)
+- [Inventario de aplicaciones](software-inventory.md)
 - [Variables de entorno](#variables-de-entorno)
 - [Seguridad y publicación](#seguridad-y-publicaci%C3%B3n)
 - [Estructura del repositorio](#estructura-del-repositorio)
@@ -621,7 +622,9 @@ Workflows incluidos:
 ## Perfil de PowerShell (Windows)
 
 El perfil versionado en `powershell/Microsoft.PowerShell_profile.ps1` muestra
-la bienvenida, los workflows disponibles y los pasos para iniciar OpenCode.
+la bienvenida, los workflows disponibles, los pasos para iniciar OpenCode y
+una ayuda de comandos para nvm-windows. Inicializa las rutas de nvm en cada
+sesión y muestra comandos para listar, instalar, cambiar y quitar versiones.
 El instalador `setup.bat` lo copia a los perfiles de Windows PowerShell y
 PowerShell 7:
 
@@ -631,8 +634,14 @@ PowerShell 7:
 ```
 
 Después de ejecutar el instalador, abre una nueva ventana de PowerShell para
-ver el perfil. Al reinstalar en otro ordenador, vuelve a ejecutar `setup.bat`
-para copiar la versión actual del repositorio.
+ver el perfil. Para restaurarlo manualmente desde la raíz del repositorio:
+
+```powershell
+Copy-Item .\powershell\Microsoft.PowerShell_profile.ps1 $PROFILE -Force
+```
+
+Al reinstalar en otro ordenador, vuelve a ejecutar `setup.bat` para copiar la
+versión actual del repositorio.
 
 ---
 
