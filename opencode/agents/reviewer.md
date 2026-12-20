@@ -1,6 +1,7 @@
 ---
 description: Revisa cambios sin editarlos y busca bugs, regresiones, seguridad y tests ausentes
 mode: subagent
+model: openai/gpt-6.3-astra
 permissions:
   - action: edit
     resource: "*"

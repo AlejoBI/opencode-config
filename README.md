@@ -134,7 +134,7 @@ El script `setup.sh` (Unix) o `setup.bat` (Windows) hace automáticamente:
 | 3 | **Node.js 22** — Descarga e instala en `~/.node/` (necesario para los MCP locales) |
 | 4 | **Variables de entorno** — Crea `~/.env`, lo configura para que se cargue automáticamente, y pregunta por GITHUB_TOKEN |
 | 5 | **Playwright Chromium** — Descarga el navegador Chromium para E2E testing |
-| 6 | **Configs de OpenCode** — Copia `opencode.jsonc`, `tui.json` y custom commands a `~/.config/opencode/` |
+| 6 | **Configs de OpenCode** — Copia `opencode.jsonc`, `tui.json`, comandos, agentes, skills e instrucciones a `~/.config/opencode/` |
 
 El setup también sincroniza agentes y skills versionados desde `opencode/agents/` y `opencode/skills/`.
 
@@ -150,13 +150,13 @@ OpenCode admite conexión de OpenAI mediante inicio de sesión con ChatGPT/Codex
 
 Ejemplos que pueden aparecer en el catálogo actual (confirma disponibilidad en tu cuenta):
 
-| Necesidad full-stack | Modelo orientativo | Uso sugerido |
+| Necesidad full-stack | Modelo configurado | Uso sugerido |
 |---|---|---|
 | Implementación habitual y cambios acotados | `openai/gpt-6-luna` | Modelo principal de bajo consumo relativo |
 | Arquitectura, UI compleja y revisión exigente | `openai/gpt-6.3-astra` | Delegar solo cuando complejidad o riesgo lo justifiquen |
 | Tarea intermedia | `openai/gpt-6.2-sol` | Alternativa de capacidad/coste intermedios si el plan la habilita |
 
-Los IDs y modelos cambian con el catálogo y el acceso de cada cuenta. Las variantes `fast`/`flex` pueden tener reglas de uso distintas; no seleccionarlas automáticamente sin revisar su impacto en el allowance.
+Los IDs y modelos cambian con el catálogo y el acceso de cada cuenta. Las variantes `fast`/`flex` pueden tener reglas de uso distintas; no seleccionarlas automáticamente sin revisar su impacto en el allowance. La configuración asigna Astra a agentes especializados, pero OpenAI Plus tiene cuotas; que el modelo se liste no garantiza que la cuenta tenga acceso efectivo en ese momento.
 
 ### Otros proveedores
 
@@ -170,6 +170,13 @@ Los IDs y modelos cambian con el catálogo y el acceso de cada cuenta. Las varia
 - Usar un agente con Astra para arquitectura/diseño y otro para revisión independiente en tareas complejas o de riesgo.
 - Pasar a cada agente solo el objetivo, restricciones, archivos relevantes y criterios de salida; la delegación crea contexto y consume allowance adicional.
 - No asumir que un agente o skill cambia automáticamente de modelo: comprobar o configurar el modelo del agente en OpenCode.
+
+| Agente | Modelo | Responsabilidad |
+|---|---|---|
+| `build`, `plan`, `delivery-orchestrator`, `business-analyst`, `planner`, `verifier`, `technical-writer`, `clickup-organizer` | GPT-6 Luna | Trabajo habitual, planeación y verificación proporcional |
+| `solution-architect`, `frontend-designer`, `reviewer` | GPT-6.3 Astra | Arquitectura, diseño visual exigente y revisión de riesgo |
+
+El setup fija Luna como modelo principal y carga `instructions/agent-routing.md` para que `build` y `plan` deleguen según los disparadores descritos. `delivery-orchestrator` coordina el ciclo completo cuando se inicia `/run-project`; no es requisito para tareas pequeñas. El agente de diseño frontend es de solo lectura y entrega a build una dirección visual y criterios verificables. Si Astra no está disponible o se agota la cuota, OpenCode debe informar el error y pedir autorización antes de cambiar de modelo.
 
 ## MCPs configurados
 

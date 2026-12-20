@@ -1,6 +1,7 @@
 ---
 description: Organiza información desordenada y crea documentación técnica, funcional y operativa clara
 mode: subagent
+model: openai/gpt-6-luna
 permissions:
   - action: edit
     resource: "*"

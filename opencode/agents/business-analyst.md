@@ -1,6 +1,7 @@
 ---
 description: Convierte conversaciones y necesidades empresariales en requisitos, alcance y criterios de aceptación
 mode: subagent
+model: openai/gpt-6-luna
 permissions:
   - action: edit
     resource: "*"

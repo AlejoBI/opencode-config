@@ -18,6 +18,7 @@ Contexto
 → Business Analyst
 → Solution Architect
 → Planner
+→ Frontend Designer (when UI requires it)
 → Build
 → Reviewer
 → Verifier
@@ -65,7 +66,7 @@ Build → Verifier
 Nueva funcionalidad, API, integración, cambios de datos o UI relevante:
 
 ```text
-Analyst → Planner → Build → Reviewer → Verifier
+Analyst (si falta contexto) → Architect/Frontend Designer (si aplica) → Planner → Build → Reviewer → Verifier
 ```
 
 ### Alto

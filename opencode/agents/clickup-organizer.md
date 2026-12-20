@@ -1,6 +1,7 @@
 ---
 description: Revisa y organiza un Workspace de ClickUp a partir de información estructurada, con confirmación antes de escribir
 mode: subagent
+model: openai/gpt-6-luna
 permissions:
   - action: edit
     resource: "*"

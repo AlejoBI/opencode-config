@@ -1,10 +1,34 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "update": "notify",
-  // Luna es el modelo económico de uso diario. Para tareas críticas puedes
-  // cambiar la variante desde /models o seleccionar otro modelo en la sesión.
+  // Luna es el modelo principal; los agentes de arquitectura/diseño/revisión
+  // usan Astra solo cuando las reglas de delegación lo requieren.
   "model": "openai/gpt-6-luna",
   "default_agent": "build",
+  "instructions": ["~/.config/opencode/instructions/agent-routing.md"],
+  "agents": {
+    "build": {
+      "model": "openai/gpt-6-luna",
+      "permissions": [
+        { "action": "subagent", "resource": "business-analyst", "effect": "allow" },
+        { "action": "subagent", "resource": "planner", "effect": "allow" },
+        { "action": "subagent", "resource": "solution-architect", "effect": "allow" },
+        { "action": "subagent", "resource": "frontend-designer", "effect": "allow" },
+        { "action": "subagent", "resource": "reviewer", "effect": "allow" },
+        { "action": "subagent", "resource": "verifier", "effect": "allow" },
+        { "action": "subagent", "resource": "technical-writer", "effect": "allow" }
+      ]
+    },
+    "plan": {
+      "model": "openai/gpt-6-luna",
+      "permissions": [
+        { "action": "subagent", "resource": "business-analyst", "effect": "allow" },
+        { "action": "subagent", "resource": "planner", "effect": "allow" },
+        { "action": "subagent", "resource": "solution-architect", "effect": "allow" },
+        { "action": "subagent", "resource": "frontend-designer", "effect": "allow" }
+      ]
+    }
+  },
   "formatter": true,
   "experimental": {
     "todo": true,

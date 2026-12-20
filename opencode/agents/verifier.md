@@ -1,6 +1,7 @@
 ---
 description: Ejecuta las comprobaciones del proyecto y reporta evidencia de que la tarea está terminada
 mode: subagent
+model: openai/gpt-6-luna
 permissions:
   - action: edit
     resource: "*"

@@ -312,7 +312,7 @@ fi
 # ──────────────────────────────────────────────
 echo -e "${BLUE}[6/7]${NC} Configuración de OpenCode..."
 
-mkdir -p "$OPENCODE_CONFIG_DIR/commands" "$OPENCODE_CONFIG_DIR/agents" "$OPENCODE_CONFIG_DIR/skills"
+mkdir -p "$OPENCODE_CONFIG_DIR/commands" "$OPENCODE_CONFIG_DIR/agents" "$OPENCODE_CONFIG_DIR/skills" "$OPENCODE_CONFIG_DIR/instructions"
 
 echo "   → opencode.jsonc"
 cp "$DOTFILES_DIR/opencode/opencode.jsonc" "$OPENCODE_CONFIG_DIR/opencode.jsonc"
@@ -328,6 +328,9 @@ cp -R "$DOTFILES_DIR/opencode/agents/"* "$OPENCODE_CONFIG_DIR/agents/" 2>/dev/nu
 
 echo "   → reusable skills"
 cp -R "$DOTFILES_DIR/opencode/skills/"* "$OPENCODE_CONFIG_DIR/skills/" 2>/dev/null
+
+echo "   → routing instructions"
+cp "$DOTFILES_DIR/opencode/instructions/"*.md "$OPENCODE_CONFIG_DIR/instructions/" 2>/dev/null
 
 echo -e "  ${GREEN}✓ Configuración copiada${NC}"
 
@@ -373,10 +376,11 @@ echo ""
 REPO_DIR="${REPO_DIR:-$DOTFILES_DIR}"
 if [ -d "$REPO_DIR/.git" ]; then
   mkdir -p "$REPO_DIR/opencode/commands"
-  mkdir -p "$REPO_DIR/opencode/agents" "$REPO_DIR/opencode/skills"
+  mkdir -p "$REPO_DIR/opencode/agents" "$REPO_DIR/opencode/skills" "$REPO_DIR/opencode/instructions"
   cp "$DOTFILES_DIR/opencode/opencode.jsonc" "$REPO_DIR/opencode/opencode.jsonc"
   cp "$DOTFILES_DIR/opencode/tui.json" "$REPO_DIR/opencode/tui.json"
   cp "$DOTFILES_DIR/opencode/commands/"*.md "$REPO_DIR/opencode/commands/" 2>/dev/null || true
   cp -R "$DOTFILES_DIR/opencode/agents/"* "$REPO_DIR/opencode/agents/" 2>/dev/null || true
   cp -R "$DOTFILES_DIR/opencode/skills/"* "$REPO_DIR/opencode/skills/" 2>/dev/null || true
+  cp "$DOTFILES_DIR/opencode/instructions/"*.md "$REPO_DIR/opencode/instructions/" 2>/dev/null || true
 fi

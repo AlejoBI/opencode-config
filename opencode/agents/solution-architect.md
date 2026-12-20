@@ -1,6 +1,7 @@
 ---
 description: Diseña la arquitectura técnica y el ciclo completo de una solución digital
 mode: subagent
+model: openai/gpt-6.3-astra
 permissions:
   - action: edit
     resource: "*"

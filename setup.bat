@@ -221,6 +221,7 @@ if not exist "%OPENCODE_CONFIG_DIR%" mkdir "%OPENCODE_CONFIG_DIR%"
 if not exist "%OPENCODE_CONFIG_DIR%\commands" mkdir "%OPENCODE_CONFIG_DIR%\commands"
 if not exist "%OPENCODE_CONFIG_DIR%\agents" mkdir "%OPENCODE_CONFIG_DIR%\agents"
 if not exist "%OPENCODE_CONFIG_DIR%\skills" mkdir "%OPENCODE_CONFIG_DIR%\skills"
+if not exist "%OPENCODE_CONFIG_DIR%\instructions" mkdir "%OPENCODE_CONFIG_DIR%\instructions"
 
 echo    - opencode.jsonc
 copy /Y "%DOTFILES_DIR%opencode\opencode.jsonc" "%OPENCODE_CONFIG_DIR%\opencode.jsonc" >nul
@@ -238,6 +239,11 @@ xcopy /E /I /Y "%DOTFILES_DIR%opencode\agents" "%OPENCODE_CONFIG_DIR%\agents" >n
 
 echo    - reusable skills
 xcopy /E /I /Y "%DOTFILES_DIR%opencode\skills" "%OPENCODE_CONFIG_DIR%\skills" >nul
+
+echo    - routing instructions
+if exist "%DOTFILES_DIR%opencode\instructions\*.md" (
+    copy /Y "%DOTFILES_DIR%opencode\instructions\*.md" "%OPENCODE_CONFIG_DIR%\instructions\" >nul
+)
 
 echo   [OK] Configuracion copiada
 

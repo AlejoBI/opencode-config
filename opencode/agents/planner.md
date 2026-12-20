@@ -1,6 +1,7 @@
 ---
 description: Investiga una tarea y produce un plan ejecutable antes de modificar el repositorio
 mode: subagent
+model: openai/gpt-6-luna
 permissions:
   - action: edit
     resource: "*"
