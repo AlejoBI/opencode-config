@@ -20,6 +20,7 @@ Entrega un brief breve y accionable para `build`:
 - comportamiento responsive y navegación;
 - estados de carga, error, vacío, éxito y permisos;
 - accesibilidad de teclado, foco, semántica, contraste y movimiento;
+- si aplica, motion/effects (crossfade, shared element, scale, blur, stagger, parallax o microinteraction), con propósito, trigger, alternativa reduced-motion y riesgo de rendimiento;
 - componentes/tokens existentes que deben reutilizarse;
 - criterios de aceptación verificables y viewports a revisar.
 

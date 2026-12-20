@@ -178,6 +178,8 @@ Los IDs y modelos cambian con el catálogo y el acceso de cada cuenta. Las varia
 
 El setup fija Luna como modelo principal y carga `instructions/agent-routing.md` para que `build` y `plan` deleguen según los disparadores descritos. `delivery-orchestrator` coordina el ciclo completo cuando se inicia `/run-project`; no es requisito para tareas pequeñas. El agente de diseño frontend es de solo lectura y entrega a build una dirección visual y criterios verificables. Si Astra no está disponible o se agota la cuota, OpenCode debe informar el error y pedir autorización antes de cambiar de modelo.
 
+La skill `frontend-design` incluye patrones opcionales de movimiento —crossfade, shared element, scale/magnification, blur/backdrop, stagger, parallax y microinteractions— con propósito, alternativa `prefers-reduced-motion` y revisión de rendimiento. No se deben aplicar como checklist ni combinar por decoración.
+
 ## MCPs configurados
 
 ### Visión general
