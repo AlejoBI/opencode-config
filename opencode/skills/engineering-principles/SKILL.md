@@ -37,6 +37,7 @@ No implementar funcionalidades, capas, configuraciones o escalabilidad que no es
 - Errores explícitos y observables.
 - Seguridad y privacidad desde el diseño.
 - Accesibilidad desde el primer flujo de usuario.
+- Preservación de datos y trabajo local; aplicar `engineering-safety` ante riesgos de pérdida, sobrescritura o efectos externos.
 - Dependencias mínimas, mantenidas y justificadas.
 - Cambios pequeños, reversibles y fáciles de revisar.
 
@@ -61,6 +62,17 @@ No implementar funcionalidades, capas, configuraciones o escalabilidad que no es
 - ¿Qué ocurre ante datos inválidos, fallos de red o permisos insuficientes?
 - ¿Qué parte es reutilización real y qué parte es generalización prematura?
 - ¿Afecta accesibilidad, seguridad, rendimiento o privacidad?
+- ¿Qué estado persistente o trabajo no versionado puede verse afectado y cómo se revierte?
+
+## Diseño de producto y UI
+
+- Diseñar para el usuario, tarea y contexto reales; no aceptar una interfaz genérica por defecto.
+- Definir antes de implementar jerarquía de contenido, acciones primarias, navegación, estados y comportamiento responsive.
+- Mantener coherencia con el sistema visual existente; introducir tokens y componentes solo cuando aporten consistencia real.
+- Considerar carga, error, vacío, éxito, permisos, entrada inválida y contenido extenso, no solo la vista ideal.
+- Revisar contraste, teclado, foco visible, etiquetas, semántica y movimiento reducido.
+- Validar en viewport representativos y con evidencia visual o interacción cuando las herramientas estén disponibles.
+- No cambiar el lenguaje visual establecido sin requisito o justificación explícita.
 
 ## Señales de alerta
 

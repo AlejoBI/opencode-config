@@ -136,37 +136,40 @@ El script `setup.sh` (Unix) o `setup.bat` (Windows) hace automáticamente:
 | 5 | **Playwright Chromium** — Descarga el navegador Chromium para E2E testing |
 | 6 | **Configs de OpenCode** — Copia `opencode.jsonc`, `tui.json` y custom commands a `~/.config/opencode/` |
 
+El setup también sincroniza agentes y skills versionados desde `opencode/agents/` y `opencode/skills/`.
+
 ---
 
 ## Proveedores y modelos
 
-El modelo se elige con `/models` según disponibilidad y coste. La configuración no fija un ID porque el usuario utiliza modelos GPT compartidos y estos pueden cambiar.
+Usa `/connect` para autenticar un proveedor y `/models` para seleccionar el modelo de la sesión. `opencode models` muestra el catálogo disponible para el servidor/configuración, pero que un modelo aparezca **no garantiza** que el plan conectado permita invocarlo ni que quede cuota. Confirma acceso y límites en la cuenta del proveedor; no ejecutes llamadas de prueba sin considerar consumo o facturación.
 
-| Proveedor | Cómo conectarlo | Modelos recomendados | Cuota gratis | Cuándo usarlo |
-|---|---|---|---|---|
-| **Google (Gemini)** | `/connect` → Google → API key de [AI Studio](https://aistudio.google.com) (sin tarjeta) | `google/gemini-3.8-flash` (default), `google/gemini-3.6-flash`, `google/gemini-3.5-flash-lite` | ~1.500 req/día | **Daily driver**: todo el trabajo del día a día |
-| **OpenRouter** | `/connect` → OpenRouter → API key de [openrouter.ai](https://openrouter.ai) (sin tarjeta) | `openrouter/z-ai/glm-5.2:free`, `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, `openrouter/google/gemini-3.8-flash` | ~50 req/día (1.000 al recargar $10 una sola vez) | Razonamiento profundo, código difícil, plan B |
-| **DeepSeek** | `/connect` → DeepSeek (API key en [platform.deepseek.com](https://platform.deepseek.com)) | `deepseek/deepseek-v4-flash` | Pago por tokens (muy barato) | Plan C / emergencias |
+### OpenAI / ChatGPT
 
-### Cambiar de modelo
+OpenCode admite conexión de OpenAI mediante inicio de sesión con ChatGPT/Codex o API key. Con inicio de sesión compatible, las solicitudes cuentan contra el uso del plan de ChatGPT/Codex; con API key se facturan aparte en la plataforma API. `/models` y `opencode models` no identifican por sí solos la modalidad de cobro ni el entitlement. Revisa la cuenta activa en `/connect` y el uso en **ChatGPT → Settings → Usage**.
 
-```text
-/models                                                     # En la TUI: modelo para esta sesión
-opencode run --model google/gemini-3.6-flash "tarea"        # Run puntual en la nube
-opencode run --model "openrouter/z-ai/glm-5.2:free" "x"     # Run puntual con OpenRouter
-```
+Ejemplos que pueden aparecer en el catálogo actual (confirma disponibilidad en tu cuenta):
 
-### Guía de decisión rápida
+| Necesidad full-stack | Modelo orientativo | Uso sugerido |
+|---|---|---|
+| Implementación habitual y cambios acotados | `openai/gpt-6-luna` | Modelo principal de bajo consumo relativo |
+| Arquitectura, UI compleja y revisión exigente | `openai/gpt-6.3-astra` | Delegar solo cuando complejidad o riesgo lo justifiquen |
+| Tarea intermedia | `openai/gpt-6.2-sol` | Alternativa de capacidad/coste intermedios si el plan la habilita |
 
-| Necesidad | Modelo |
-|---|---|
-| Tareas mecánicas, documentación y exploración | Modelo GPT económico disponible |
-| Arquitectura, debugging complejo y revisión crítica | Modelo GPT de razonamiento disponible |
-| UI, screenshots y revisión visual | Modelo con entrada multimodal |
+Los IDs y modelos cambian con el catálogo y el acceso de cada cuenta. Las variantes `fast`/`flex` pueden tener reglas de uso distintas; no seleccionarlas automáticamente sin revisar su impacto en el allowance.
 
-> **Copilot:** tu cuenta de GitHub está conectada (OAuth), pero el plan actual de Copilot **ya no expone modelos seleccionables**, así que no aparecen en `/models`. No pierdas tiempo ahí.
->
-> **Claude:** Claude Code (CLI) requiere plan de pago ($20/mes Pro o API por tokens). La app de Claude gratis es solo chat (web/desktop). Deliberadamente fuera del plan gratuito — se puede sumar después cuando lo necesites.
+### Otros proveedores
+
+- **OpenRouter:** requiere su propia conexión y puede usar saldo/límites de OpenRouter. Un modelo con prefijo `openrouter/` no consume automáticamente el plan ChatGPT.
+- **Google, DeepSeek y otros:** disponibilidad, privacidad y coste dependen de la conexión configurada y de sus términos actuales; confirmar en su consola antes de uso sensible.
+- **Claude:** puede incorporarse luego mediante Claude Agent/login o una conexión API compatible. Su cuota y facturación son independientes de OpenAI.
+
+### Optimizar delegación
+
+- Mantener Luna para la mayoría de cambios de código y verificaciones rutinarias.
+- Usar un agente con Astra para arquitectura/diseño y otro para revisión independiente en tareas complejas o de riesgo.
+- Pasar a cada agente solo el objetivo, restricciones, archivos relevantes y criterios de salida; la delegación crea contexto y consume allowance adicional.
+- No asumir que un agente o skill cambia automáticamente de modelo: comprobar o configurar el modelo del agente en OpenCode.
 
 ## MCPs configurados
 

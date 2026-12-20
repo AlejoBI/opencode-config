@@ -18,6 +18,8 @@ Inspeccionar antes de editar:
 - lenguaje, framework y package manager;
 - configuraciones de ESLint, Prettier, TypeScript, tests y CI;
 - estructura de carpetas y convenciones existentes;
+- estado de Git, archivos no rastreados, ignorados y datos locales que no deben perderse;
+- límites entre local/sandbox, recursos compartidos, staging y producción;
 - secretos y archivos ignorados sin imprimir sus valores.
 
 ### 2. Auditoría
@@ -41,6 +43,7 @@ Mostrar antes de modificar:
 - conflictos y decisiones pendientes;
 - comandos de verificación;
 - impacto y posibilidad de rollback.
+- riesgos para datos, archivos locales, servicios y usuarios; respaldo/rollback necesario.
 
 ### 4. Aprobación
 
@@ -95,4 +98,7 @@ Detectar las herramientas idiomáticas del ecosistema en vez de instalar ESLint 
 - No sobrescribir configuraciones existentes sin comparar y justificar.
 - No actualizar todas las dependencias por defecto.
 - No modificar producción, migraciones remotas ni despliegues.
+- Aplicar `engineering-safety` antes de limpiar, resetear, sobrescribir, regenerar datos o tocar volúmenes.
+- Un entorno local o sandbox no autoriza borrar datos; conservar archivos ignorados y no rastreados hasta confirmar su naturaleza.
+- No ejecutar scripts de setup, tests o migraciones antes de revisar si modifican o destruyen recursos persistentes.
 - No desactivar reglas para hacer pasar el linter sin registrar el motivo.

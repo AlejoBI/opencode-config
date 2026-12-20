@@ -25,6 +25,8 @@ Necesidad → requisitos → arquitectura → plan → desarrollo → pruebas �
 8. Un cambio de alcance requiere análisis, aprobación y actualización contractual cuando corresponda.
 9. GitHub conserva la documentación técnica versionada; ClickUp conserva el estado operativo; Obsidian conserva conocimiento reutilizable.
 10. No inventar fechas, aprobaciones, pagos, responsables ni evidencias.
+11. Documentar el entorno y los recursos persistentes afectados para operaciones de datos, pruebas, migraciones y despliegues.
+12. Registrar supuestos de reversibilidad, respaldo y rollback cuando un cambio pueda perder o transformar datos.
 
 ## Fuentes de verdad
 
@@ -38,6 +40,8 @@ Necesidad → requisitos → arquitectura → plan → desarrollo → pruebas �
 ## Definición de terminado
 
 Una entrega está terminada cuando cumple requisitos, pasa los controles de calidad aplicables, tiene documentación suficiente, evidencia verificable y aceptación o decisión explícita sobre los pendientes.
+
+Para cambios con impacto en datos o estado persistente, incluir evidencia de integridad y de rollback o recuperación proporcional al riesgo. Para UI, incluir estados, responsive y accesibilidad aplicables en los criterios de aceptación.
 
 ## Trazabilidad mínima
 

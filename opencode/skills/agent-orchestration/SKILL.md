@@ -26,6 +26,14 @@ Contexto
 
 No todas las solicitudes requieren todas las fases. La selección depende del riesgo y del tipo de cambio.
 
+## Selección de modelos y coste
+
+- El modelo principal de sesión es el predeterminado; cada agente especializado puede usar un modelo distinto si ese modelo está disponible para el proveedor conectado.
+- Antes de fijar un ID, comprobarlo en `/models` dentro del proyecto actual. Que aparezca en el catálogo no garantiza cuota, entitlement ni acceso efectivo.
+- Usar el modelo liviano para exploración, cambios acotados y verificación mecánica; reservar un modelo de mayor capacidad para arquitectura, decisiones ambiguas, UI compleja y revisión independiente de riesgo alto.
+- No delegar por rutina. Cada agente recibe contexto separado y añade consumo; limitar su encargo, archivos, entregable y criterio de salida.
+- No cambiar a otro proveedor/modelo como fallback sin comprobar disponibilidad y coste, especialmente para datos sensibles.
+
 ## Bucle de ejecución local
 
 En `autonomous-local`, el orquestador debe:
@@ -99,6 +107,8 @@ Cada fase debe devolver:
 ## Regla de parada
 
 Detenerse y pedir decisión humana ante cambios de alcance, contratos, seguridad, datos de producción, costes, propiedad, despliegue o información contradictoria.
+
+Antes de cualquier fase con acciones destructivas o efectos externos, aplicar `engineering-safety`. Ningún sandbox, test, instalador o agente delegado hereda permiso para borrar o sobrescribir datos por defecto.
 
 También detenerse antes de instalar dependencias, leer secretos, ejecutar
 operaciones remotas, escribir mediante MCP, crear commits no solicitados, hacer
