@@ -15,8 +15,25 @@
         { "action": "subagent", "resource": "solution-architect", "effect": "allow" },
         { "action": "subagent", "resource": "frontend-designer", "effect": "allow" },
         { "action": "subagent", "resource": "reviewer", "effect": "allow" },
+        { "action": "subagent", "resource": "ui-auditor", "effect": "allow" },
         { "action": "subagent", "resource": "verifier", "effect": "allow" },
         { "action": "subagent", "resource": "technical-writer", "effect": "allow" }
+      ]
+    },
+    "explore": {
+      "permissions": [
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.local", "effect": "deny" },
+        { "action": "read", "resource": "*.env.development", "effect": "deny" },
+        { "action": "read", "resource": "*.env.production", "effect": "deny" },
+        { "action": "read", "resource": "*.env.staging", "effect": "deny" },
+        { "action": "read", "resource": "*.env.test", "effect": "deny" },
+        { "action": "read", "resource": "**/.ssh/**", "effect": "deny" },
+        { "action": "read", "resource": "**/.credentials.json", "effect": "deny" },
+        { "action": "read", "resource": "**/*.pem", "effect": "deny" },
+        { "action": "read", "resource": "**/*.p12", "effect": "deny" },
+        { "action": "read", "resource": "**/*.pfx", "effect": "deny" },
+        { "action": "read", "resource": "**/*.key", "effect": "deny" }
       ]
     },
     "plan": {
@@ -45,19 +62,40 @@
       },
       "playwright": {
         "type": "local",
-        "command": ["npx", "@playwright/mcp@latest"]
+        "command": ["npx", "-y", "@playwright/mcp@0.0.88"]
       },
       "context7": {
         "type": "remote",
         "url": "https://mcp.context7.com/mcp"
       },
-      "clickup": {
-        "type": "remote",
-        "url": "https://mcp.clickup.com/mcp"
-      }
     }
   },
   "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.local", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.local", "effect": "deny" },
+    { "action": "read", "resource": "*.env.development", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.development", "effect": "deny" },
+    { "action": "read", "resource": "*.env.production", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.production", "effect": "deny" },
+    { "action": "read", "resource": "*.env.staging", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.staging", "effect": "deny" },
+    { "action": "read", "resource": "*.env.test", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.test", "effect": "deny" },
+    { "action": "read", "resource": "**/.ssh/**", "effect": "deny" },
+    { "action": "edit", "resource": "**/.ssh/**", "effect": "deny" },
+    { "action": "read", "resource": "**/.credentials.json", "effect": "deny" },
+    { "action": "edit", "resource": "**/.credentials.json", "effect": "deny" },
+    { "action": "read", "resource": "**/*.pem", "effect": "deny" },
+    { "action": "edit", "resource": "**/*.pem", "effect": "deny" },
+    { "action": "read", "resource": "**/*.p12", "effect": "deny" },
+    { "action": "edit", "resource": "**/*.p12", "effect": "deny" },
+    { "action": "read", "resource": "**/*.pfx", "effect": "deny" },
+    { "action": "edit", "resource": "**/*.pfx", "effect": "deny" },
+    { "action": "read", "resource": "**/*.key", "effect": "deny" },
+    { "action": "edit", "resource": "**/*.key", "effect": "deny" },
     // Regla base: las operaciones externas se revisan antes de ejecutarse.
     // Las comprobaciones locales siguen siendo posibles; las reglas específicas
     // de abajo cubren publicación, despliegue y MCPs con efectos externos.
@@ -76,6 +114,11 @@
       "resource": "docker push *",
       "effect": "ask"
     },
+    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    { "action": "shell", "resource": "Remove-Item *", "effect": "ask" },
     {
       "action": "shell",
       "resource": "vercel *",
@@ -113,6 +156,11 @@
     },
     {
       "action": "shell",
+      "resource": "gh pr *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "curl *",
       "effect": "ask"
     },
@@ -126,6 +174,16 @@
       "resource": "iwr *",
       "effect": "ask"
     },
+    {
+      "action": "shell",
+      "resource": "terraform apply *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "kubectl apply *",
+      "effect": "ask"
+    },
     // Los MCPs que pueden escribir en servicios externos siempre requieren
     // aprobación explícita. El usuario debe revisar el preview antes de aceptar.
     {
@@ -133,10 +191,5 @@
       "resource": "*",
       "effect": "ask"
     },
-    {
-      "action": "clickup_*",
-      "resource": "*",
-      "effect": "ask"
-    }
   ]
 }

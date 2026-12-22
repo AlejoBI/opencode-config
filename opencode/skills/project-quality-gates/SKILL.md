@@ -17,7 +17,7 @@ Activa esta skill para auditorías, revisiones, pull requests y antes de declara
 6. En frontend, usa Playwright si está configurado y revisa propósito/jerarquía visual, estados de carga, error, vacío, éxito, responsive, teclado y accesibilidad. Comprueba el producto renderizado cuando sea posible, no solo el código.
 7. En backend o datos, revisa validación, autenticación, autorización, límites de confianza, migraciones, idempotencia, integridad y secretos.
 8. Contrasta pruebas con datos existentes: no resetear ni limpiar bases, volúmenes, archivos ignorados o datos de usuario por conveniencia.
-9. Nunca despliegues, publiques, hagas push, escribas en GitHub/ClickUp, apliques migraciones remotas ni borres/sobrescribas datos sin preview y confirmación explícita para esa operación.
+9. Nunca despliegues, publiques, hagas push, escribas en GitHub u otro servicio externo, apliques migraciones remotas ni borres/sobrescribas datos sin preview y confirmación explícita para esa operación.
 10. Los quality gates no autorizan operaciones externas: primero informa resultados, luego espera la autorización humana.
 
 ## Informe obligatorio

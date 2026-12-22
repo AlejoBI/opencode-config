@@ -39,5 +39,5 @@ Describir la decisión tomada de forma concreta.
 ## Evidencia y enlaces
 
 - Issue/PR:
-- Tarea ClickUp:
+- Tarea relacionada:
 - Documentos relacionados:

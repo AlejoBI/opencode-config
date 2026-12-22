@@ -284,7 +284,6 @@ echo   MCPs configurados:
 echo     [OK] playwright          (E2E testing)
 echo     [OK] github              (PRs, issues, code review)
 echo     [OK] context7            (documentacion tecnica)
-echo     [OK] clickup             (seguimiento de proyectos y tareas)
 echo.
 echo   Custom commands:
 echo     /commit /pr /review /test /deploy /migrate /log /fix /docs

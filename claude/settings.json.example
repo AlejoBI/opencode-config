@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "disableAutoMode": "disable",
+    "disableBypassPermissionsMode": "disable",
+    "blockReadsOutsideWorkingDirectories": true,
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr *)",
+      "Bash(npm publish *)",
+      "Bash(docker push *)",
+      "Bash(vercel *)",
+      "Bash(railway *)",
+      "Bash(supabase db push *)",
+      "Bash(supabase db reset *)",
+      "Bash(flyctl *)",
+      "Bash(terraform apply *)",
+      "Bash(kubectl apply *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.development)",
+      "Read(.env.production)",
+      "Read(.env.staging)",
+      "Read(.env.test)",
+      "Edit(.env)",
+      "Edit(.env.local)",
+      "Edit(.env.development)",
+      "Edit(.env.production)",
+      "Edit(.env.staging)",
+      "Edit(.env.test)",
+      "Read(secrets/**)",
+      "Edit(secrets/**)",
+      "Read(**/.credentials.json)",
+      "Edit(**/.credentials.json)",
+      "Read(**/.ssh/**)",
+      "Edit(**/.ssh/**)",
+      "Read(**/*.pem)",
+      "Edit(**/*.pem)",
+      "Read(**/*.p12)",
+      "Edit(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Edit(**/*.pfx)",
+      "Read(**/*.key)",
+      "Edit(**/*.key)"
+    ]
+  }
+}
