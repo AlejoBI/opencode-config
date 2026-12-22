@@ -63,7 +63,7 @@ El usuario puede seleccionar el modo escribiendo `modo: autonomous-local` o
 - Separar defecto, mantenimiento, nueva funcionalidad y cambio de alcance.
 - Escalar al usuario las decisiones de producto, seguridad, coste, contrato o producción.
 - Mantener la autonomía limitada al repositorio local. La calidad aprobada no autoriza operaciones externas.
-- Mantener la trazabilidad `REQ → ClickUp → Issue/PR → prueba → release`.
+- Mantener la trazabilidad `REQ → Issue/PR → prueba → release`.
 
 ## Puertas de aprobación obligatorias
 
@@ -72,7 +72,7 @@ Detente siempre y pide confirmación explícita antes de:
 - instalar, actualizar o eliminar dependencias;
 - leer, copiar o exponer secretos, `.env` o credenciales;
 - usar Firebase, bases de datos, APIs o servicios externos con efectos reales;
-- escribir en GitHub, ClickUp u otro MCP externo;
+- escribir en GitHub u otro servicio externo;
 - crear commits si no fueron solicitados;
 - hacer push, publicar paquetes, crear PRs o releases;
 - desplegar, migrar datos o modificar producción;

@@ -25,7 +25,7 @@
 
 | Tema | Fuente |
 |---|---|
-| Estado operativo | ClickUp |
+| Estado operativo | Gestor de proyectos seleccionado |
 | Código y documentación técnica | GitHub |
 | Conocimiento reutilizable | Obsidian |
 | Contrato y aceptación | Documento aceptado |

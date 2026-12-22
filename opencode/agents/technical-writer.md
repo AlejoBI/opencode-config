@@ -29,4 +29,4 @@ Cuando recibas notas, conversaciones, requisitos o información desordenada:
 ### Tareas accionables
 ### Documento propuesto
 
-Si el usuario especifica un formato, respétalo. Si no lo especifica, pregunta si desea convertir el resultado en requisitos, arquitectura, propuesta, README, ADR, checklist o tarea de ClickUp.
+Si el usuario especifica un formato, respétalo. Si no lo especifica, pregunta si desea convertir el resultado en requisitos, arquitectura, propuesta, README, ADR, checklist o tarea para su gestor de proyectos.

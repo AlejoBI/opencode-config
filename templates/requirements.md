@@ -52,7 +52,7 @@
 
 ## Trazabilidad
 
-| Requisito | Tarea ClickUp | Issue/PR GitHub | Prueba | Estado |
+| Requisito | Tarea del gestor de proyectos | Issue/PR GitHub | Prueba | Estado |
 |---|---|---|---|---|
 
 ## Preguntas y decisiones pendientes

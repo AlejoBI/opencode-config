@@ -16,6 +16,7 @@ Configuración portable de OpenCode para trabajo de producto digital, ingenierí
   - [Playwright MCP](#playwright-mcp)
   - [GitHub MCP](#github-mcp)
   - [Context7 MCP](#context7-mcp)
+- [Claude Code (opt-in)](#claude-code-opt-in)
 - [Custom commands](#custom-commands)
 - [Keybinds](#keybinds)
 - [Warp Workflows](#warp-workflows)
@@ -173,12 +174,73 @@ Los IDs y modelos cambian con el catálogo y el acceso de cada cuenta. Las varia
 
 | Agente | Modelo | Responsabilidad |
 |---|---|---|
-| `build`, `plan`, `delivery-orchestrator`, `business-analyst`, `planner`, `verifier`, `technical-writer`, `clickup-organizer` | GPT-6 Luna | Trabajo habitual, planeación y verificación proporcional |
-| `solution-architect`, `frontend-designer`, `reviewer` | GPT-6.3 Astra | Arquitectura, diseño visual exigente y revisión de riesgo |
+| `build`, `plan`, `delivery-orchestrator`, `business-analyst`, `planner`, `verifier`, `technical-writer` | GPT-6 Luna | Trabajo habitual, planeación y verificación proporcional |
+| `solution-architect`, `frontend-designer`, `reviewer`, `ui-auditor` | GPT-6.3 Astra | Arquitectura, diseño visual exigente y auditoría/revisión de riesgo bajo demanda |
 
 El setup fija Luna como modelo principal y carga `instructions/agent-routing.md` para que `build` y `plan` deleguen según los disparadores descritos. `delivery-orchestrator` coordina el ciclo completo cuando se inicia `/run-project`; no es requisito para tareas pequeñas. El agente de diseño frontend es de solo lectura y entrega a build una dirección visual y criterios verificables. Si Astra no está disponible o se agota la cuota, OpenCode debe informar el error y pedir autorización antes de cambiar de modelo.
 
-La skill `frontend-design` incluye patrones opcionales de movimiento —crossfade, shared element, scale/magnification, blur/backdrop, stagger, parallax y microinteractions— con propósito, alternativa `prefers-reduced-motion` y revisión de rendimiento. No se deben aplicar como checklist ni combinar por decoración.
+La skill `frontend-design` incluye patrones opcionales de movimiento —crossfade, shared element, scale/magnification, blur/backdrop, stagger, parallax y microinteractions— con propósito, alternativa `prefers-reduced-motion` y revisión de rendimiento. `web-design-guidelines` añade una checklist de auditoría Vercel versionada por commit; `ui-auditor` solo se delega en cambios visuales significativos y es de solo lectura. No se deben aplicar las reglas como checklist ciega ni combinar efectos por decoración.
+
+## Graphify local para repositorios grandes
+
+El repo incluye la skill de Graphify, pero no instala la CLI automáticamente. No distribuimos el plugin opcional de recordatorio porque modifica el primer comando de shell de una sesión. Si ya tienes la CLI instalada y en PATH, el primer índice de código usa análisis local sin llamadas al modelo:
+
+```powershell
+graphify extract . --code-only
+graphify cluster-only . --no-label
+```
+
+Para actualizar un índice existente después de cambios de código, usa `graphify update .`; para consultas estructurales, prefiere `graphify query`, `def`, `callers`, `callees`, `chain`, `importers`, `tests` u `outline` antes de leer muchos archivos. Verifica siempre rutas y líneas importantes contra la rama actual. No se conecta Graphify Cloud ni su MCP. No procesa documentación, imágenes o PDFs, ni usa etiquetas generadas por modelo, salvo petición explícita. `graphify-out/` es caché local: no lo añadas a commits sin pedirlo.
+
+### Instalación opcional y aislada de la CLI
+
+Graphify CLI es una dependencia aparte (Python 3.11.5–3.14). Instálala solo si la necesitas; estos comandos la aíslan en un entorno virtual y fijan la versión:
+
+Windows (PowerShell):
+
+```powershell
+$root = Join-Path $HOME '.config\opencode\tools\graphify'
+New-Item -ItemType Directory -Force $root | Out-Null
+py -3 -m venv (Join-Path $root 'venv')
+& (Join-Path $root 'venv\Scripts\python.exe') -m pip install --disable-pip-version-check 'graphifyy==0.9.132'
+```
+
+macOS/Linux/WSL:
+
+```bash
+root="$HOME/.config/opencode/tools/graphify"
+mkdir -p "$root"
+python3 -m venv "$root/venv"
+"$root/venv/bin/python" -m pip install --disable-pip-version-check 'graphifyy==0.9.132'
+```
+
+Después, añade temporalmente el directorio `venv/Scripts` (Windows) o `venv/bin` (Unix) al `PATH`, o configura un shim local hacia el ejecutable de Graphify. No ejecutes `graphify install --platform opencode`: el skill ya viene con este repo y ese instalador también añade el plugin de shell que aquí se decidió omitir.
+
+## Claude Code (opt-in)
+
+La carpeta `claude/` contiene una base portable y separada de OpenCode:
+
+- `claude/settings.json.example`: permisos conservadores, denegaciones para rutas de secretos y confirmaciones para acciones externas.
+- `claude/CLAUDE.md`: defaults generales de ingeniería y privacidad; no contiene políticas, nombres ni contexto interno de una organización.
+- `claude/agents/ui-auditor.md`: auditor de código de interfaz en modo solo lectura, sin shell ni acceso de navegador.
+- `claude/skills/web-design-guidelines/`: checklist fijada a un commit de Vercel y validada por SHA-256.
+
+La instalación es manual y opt-in para no reemplazar `~/.claude/settings.json`, `~/.claude/CLAUDE.md`, plugins, proveedor/modelo, rutas de shell ni políticas de empresa que ya existan. Conserva los settings específicos de tu equipo en un overlay privado/local; no los copies a este repo si contienen nombres internos o controles confidenciales.
+
+Windows (PowerShell):
+
+```powershell
+$claude = Join-Path $HOME '.claude'
+New-Item -ItemType Directory -Force "$claude\agents", "$claude\skills\web-design-guidelines\references" | Out-Null
+Copy-Item .\claude\agents\ui-auditor.md "$claude\agents\ui-auditor.md" -NoClobber
+Copy-Item .\claude\skills\web-design-guidelines\SKILL.md "$claude\skills\web-design-guidelines\SKILL.md" -NoClobber
+Copy-Item .\claude\skills\web-design-guidelines\references\command.md "$claude\skills\web-design-guidelines\references\command.md" -NoClobber
+if (-not (Test-Path "$claude\settings.json")) { Copy-Item .\claude\settings.json.example "$claude\settings.json" -NoClobber }
+```
+
+Para usar el baseline de instrucciones, compáralo con tu `~/.claude/CLAUDE.md` y combínalo manualmente; no sobrescribas una guía existente. Para settings nuevos, copia `settings.json.example` a `~/.claude/settings.json` solo si todavía no existe. Si ya hay settings, integra las reglas de forma revisada y conserva claves locales; combina `ask` y `deny` en vez de reemplazarlos a ciegas. No versionamos el `settings.json` efectivo de ninguna máquina.
+
+macOS/Linux/WSL: instala agente y skill bajo `~/.claude/agents/` y `~/.claude/skills/web-design-guidelines/`. `CLAUDE_CONFIG_DIR` puede cambiar la ubicación efectiva de Claude Code; confirma el directorio activo antes de copiar.
 
 ## MCPs configurados
 
@@ -186,10 +248,9 @@ La skill `frontend-design` incluye patrones opcionales de movimiento —crossfad
 
 | # | MCP | Tipo | Versión | Función |
 |---|-----|------|---------|---------|
-| 1 | **Playwright** | local | `@playwright/mcp@latest` | E2E testing, screenshots y revisión visual |
+| 1 | **Playwright** | local | `@playwright/mcp@0.0.88` | E2E testing, screenshots y revisión visual; versión fijada |
 | 2 | **GitHub** | local | `@modelcontextprotocol/server-github` | PRs, issues, code review y repos |
 | 3 | **Context7** | remote | `https://mcp.context7.com/mcp` | Documentación técnica bajo demanda |
-| 4 | **ClickUp** | remote | `https://mcp.clickup.com/mcp` | Seguimiento operativo, proyectos y tareas |
 
 Chrome DevTools, Fetch y otros MCP se añaden cuando exista una necesidad concreta. Menos servidores reducen el contexto y los puntos de fallo.
 
@@ -210,7 +271,7 @@ npx playwright install firefox webkit
 
 ⚠️ **Nota:** WebKit (Safari) **no funciona en Windows**. En Windows solo Chromium + Firefox.
 
-**Configuración:** Ninguna adicional. Se instala con `npx @playwright/mcp@latest`.
+**Configuración:** Ninguna adicional. Se ejecuta con `npx -y @playwright/mcp@0.0.88`; la versión está fijada para evitar cambios silenciosos.
 
 **Ejemplos de uso:**
 ```
@@ -324,7 +385,6 @@ Están definidos en `opencode/commands/*.md` y se copian automáticamente a `~/.
 | `/proposal` | business-analyst | Convierte una necesidad en propuesta |
 | `/project-docs` | planner | Revisa la documentación necesaria |
 | `/organize` | technical-writer | Organiza información desordenada |
-| `/publish-clickup` | clickup-organizer | Revisa y publica una organización aprobada en ClickUp |
 | `/engineering-docs` | technical-writer | Diseña o revisa la documentación completa de ingeniería |
 | `/project-init` | build | Audita y prepara ESLint, Prettier, typecheck, tests y CI según el stack |
 | `/run-project` | delivery-orchestrator | Coordina y verifica el ciclo completo; continúa automáticamente lo local |
@@ -420,7 +480,7 @@ delegan la corrección y repiten el ciclo hasta dos veces por fase.
 
 Usa `modo: guided` para detenerse después de cada fase. En ambos modos exige
 aprobación antes de instalar dependencias, leer secretos, usar Firebase real,
-escribir en GitHub/ClickUp, crear commits no solicitados, hacer push, publicar,
+escribir en GitHub u otros servicios externos, crear commits no solicitados, hacer push, publicar,
 migrar o desplegar.
 
 #### `/log`
@@ -557,8 +617,8 @@ DATABASE_URL=postgresql://usuario:password@localhost:5432/mi_db
 # En bash/zsh
 source ~/.env
 
-# Verificar que se cargó
-echo $GITHUB_TOKEN
+# Verificar solo presencia; no imprimir el valor
+if [ -n "$GITHUB_TOKEN" ]; then echo "GITHUB_TOKEN configurado"; else echo "GITHUB_TOKEN no configurado"; fi
 ```
 
 ---
@@ -586,6 +646,11 @@ opencode-config/
 │   └── project-status.md
 ├── warp/
 │   └── workflows/              # Accesos rápidos de Warp para abrir OpenCode
+├── claude/
+│   ├── settings.json.example   # Baseline de permisos, no settings efectivos de una máquina
+│   ├── CLAUDE.md               # Defaults portables de ingeniería y privacidad
+│   ├── agents/ui-auditor.md    # Auditor de interfaz read-only
+│   └── skills/                 # Skills reutilizables de Claude Code
 └── opencode/
     ├── opencode.jsonc          # Config global de OpenCode + MCPs
     ├── tui.json                # Keybinds personalizados
@@ -672,11 +737,11 @@ Antes de cualquier operación externa deben:
 
 Esto aplica a `git push`, PRs y releases de GitHub, publicación de paquetes,
 `docker push`, despliegues en Vercel/Railway/Supabase/Fly.io, migraciones
-remotas y escrituras en ClickUp. Dev/staging también son entornos externos y
+remotas y escrituras en servicios externos. Dev/staging también son entornos externos y
 requieren confirmación; producción requiere una confirmación separada.
 
 La configuración de `opencode.jsonc` solicita aprobación para esos comandos y
-para las herramientas de GitHub y ClickUp. Las instrucciones de seguridad no
+para las herramientas de GitHub. Las instrucciones de seguridad no
 sustituyen la revisión humana: pasar los tests nunca equivale a autorizar un
 push o un deploy.
 
@@ -783,7 +848,8 @@ export PATH="$HOME/.node:$PATH"
 **Solución:**
 ```bash
 # Verificar si está configurado
-echo $GITHUB_TOKEN   # Debe mostrar el token
+# Verifica solo presencia; no imprimir el valor del token
+if [ -n "$GITHUB_TOKEN" ]; then echo "GITHUB_TOKEN configurado"; else echo "GITHUB_TOKEN no configurado"; fi
 
 # Si no, configurarlo
 echo 'export GITHUB_TOKEN=ghp_TU_TOKEN_AQUI' >> ~/.env

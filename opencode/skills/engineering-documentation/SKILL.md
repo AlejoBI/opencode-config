@@ -23,7 +23,7 @@ Necesidad → requisitos → arquitectura → plan → desarrollo → pruebas �
 6. Registrar bloqueos, riesgos y decisiones pendientes en el seguimiento del proyecto.
 7. No cerrar una tarea sin evidencia proporcional al riesgo.
 8. Un cambio de alcance requiere análisis, aprobación y actualización contractual cuando corresponda.
-9. GitHub conserva la documentación técnica versionada; ClickUp conserva el estado operativo; Obsidian conserva conocimiento reutilizable.
+9. Git conserva la documentación técnica versionada; el gestor de proyectos elegido conserva el estado operativo; Obsidian conserva conocimiento reutilizable.
 10. No inventar fechas, aprobaciones, pagos, responsables ni evidencias.
 11. Documentar el entorno y los recursos persistentes afectados para operaciones de datos, pruebas, migraciones y despliegues.
 12. Registrar supuestos de reversibilidad, respaldo y rollback cuando un cambio pueda perder o transformar datos.
@@ -32,7 +32,7 @@ Necesidad → requisitos → arquitectura → plan → desarrollo → pruebas �
 
 | Información | Fuente |
 |---|---|
-| Estado, responsables y fechas | ClickUp |
+| Estado, responsables y fechas | Gestor de proyectos del equipo |
 | Código, PRs y documentación técnica del producto | GitHub |
 | Conocimiento y patrones reutilizables | Obsidian |
 | Contrato, aceptación y entrega | Documento aceptado y evidencia conservada |
@@ -46,5 +46,5 @@ Para cambios con impacto en datos o estado persistente, incluir evidencia de int
 ## Trazabilidad mínima
 
 ```text
-REQ → tarea ClickUp → issue/PR GitHub → prueba/evidencia → release/entrega
+REQ → issue/PR → prueba/evidencia → release/entrega
 ```

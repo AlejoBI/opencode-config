@@ -28,7 +28,7 @@ Este inventario resume los repositorios encontrados en `C:\Users\Gamer\Desktop\R
 
 ## Automatización y configuración
 
-- `n8n-workflows`: n8n self-hosted con Docker Compose + PostgreSQL, workflows versionados y scripts PowerShell para Windows. Es la base para Gmail, ClickUp, Discord, GitHub y WhatsApp.
+- `n8n-workflows`: n8n self-hosted con Docker Compose + PostgreSQL, workflows versionados y scripts PowerShell para Windows. Es la base para Gmail, Discord, GitHub y WhatsApp.
 - `opencode-config`: configuración portable de OpenCode, agentes, skills, comandos, MCP y setup Windows.
 - `AlejoBI`: perfil/README profesional, backend/full-stack, Java/Spring/WebFlux, Node, microservicios, Docker, Kubernetes, mensajería, observabilidad y bases SQL/NoSQL.
 

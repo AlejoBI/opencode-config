@@ -21,7 +21,7 @@ Before starting non-trivial work, identify the project profile and read the rele
 - requirements, architecture, ADRs and project review;
 - actual scripts and dependency manifests.
 
-Keep the source of truth clear: ClickUp for operational state, GitHub for code and technical documents, Obsidian for reusable knowledge, and accepted documents for contracts and delivery.
+Keep the source of truth clear: the team's selected project tracker for operational state, GitHub for code and technical documents, Obsidian for reusable knowledge, and accepted documents for contracts and delivery.
 
 ## Quality gate
 
@@ -48,7 +48,7 @@ Report commands and results. Mark checks as `PASSED`, `FAILED` or `NOT RUN`.
 ## Safety
 
 - Never read, print, commit or expose secret values from `.env` files.
-- Work locally by default. Never push, publish, deploy, apply remote migrations, change production data, write to GitHub/ClickUp, or delete resources without a preview and explicit confirmation for that exact operation.
+- Work locally by default. Never push, publish, deploy, apply remote migrations, change production data, write to GitHub or another external service, or delete resources without a preview and explicit confirmation for that exact operation.
 - Passing tests is evidence, not authorization. A quality gate never grants permission to publish or deploy.
 - Treat every staging and development deployment as external and requiring confirmation; production always requires a separate confirmation.
 - Keep external writes narrow: execute only the commands and changes included in the approved preview.

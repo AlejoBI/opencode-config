@@ -3,5 +3,10 @@
 *.pem
 *.key
 **/node_modules/
+claude/settings.json
+claude/settings.local.json
+claude/CLAUDE.local.md
+claude/.env*
+claude/.credentials.json
 .DS_Store
 Thumbs.db
